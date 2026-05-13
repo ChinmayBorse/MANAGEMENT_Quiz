@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Management Quiz – 315301 | MSBTE Diploma</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f172a; --bg2: #1e293b; --bg3: #334155;
+    --text: #f1f5f9; --muted: #94a3b8; --border: #334155;
+    --green: #22c55e; --red: #ef4444;
+  }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HOME */
+  #home { max-width: 860px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .hero { text-align: center; padding: 3rem 1rem 2.5rem; }
+  .hero-badge { display: inline-flex; align-items: center; gap: .4rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: .35rem .9rem; font-size: .8rem; color: #93c5fd; margin-bottom: 1.25rem; }
+  .hero h1 { font-size: 2.6rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: .5rem; }
+  .hero h1 span { background: linear-gradient(135deg,#60a5fa,#a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero .sub { color: var(--muted); font-size: 1rem; margin-bottom: .5rem; }
+  .hero-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; font-size: .82rem; color: #cbd5e1; margin-top: 1rem; }
+  .chip { display: flex; align-items: center; gap: .35rem; }
+  .chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .units { display: flex; flex-direction: column; gap: .85rem; margin-top: 1.5rem; }
+  .unit-card { display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 1rem; padding: 1.1rem 1.25rem; cursor: pointer; transition: background .15s, transform .12s, box-shadow .15s; text-align: left; color: inherit; font: inherit; width: 100%; }
+  .unit-card:hover { background: rgba(255,255,255,.08); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .unit-num { width: 48px; height: 48px; border-radius: .75rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem; color: #fff; }
+  .unit-body { flex: 1; min-width: 0; }
+  .unit-body h3 { font-size: 1rem; font-weight: 600; margin-bottom: .2rem; }
+  .unit-body p { font-size: .8rem; color: var(--muted); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .unit-count { text-align: right; flex-shrink: 0; }
+  .unit-count .num { font-size: 1.5rem; font-weight: 700; }
+  .unit-count .lbl { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .unit-arrow { color: var(--muted); font-size: 1.2rem; flex-shrink: 0; transition: transform .15s, color .15s; }
+  .unit-card:hover .unit-arrow { transform: translateX(4px); color: var(--text); }
+  .footer-note { text-align: center; font-size: .78rem; color: var(--muted); margin-top: 2.5rem; }
+
+  /* QUIZ */
+  #quiz { display: flex; flex-direction: column; min-height: 100vh; }
+  .quiz-topbar { position: sticky; top: 0; z-index: 10; background: rgba(15,23,42,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: .75rem 1rem; }
+  .quiz-topbar-inner { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: .75rem; }
+  .back-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: .85rem; display: flex; align-items: center; gap: .3rem; flex-shrink: 0; transition: color .15s; padding: 0; }
+  .back-btn:hover { color: var(--text); }
+  .progress-wrap { flex: 1; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-bottom: .35rem; }
+  .progress-bar { width: 100%; height: 5px; background: var(--bg3); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width .3s ease; }
+  .score-pill { font-size: .75rem; color: var(--muted); flex-shrink: 0; }
+  .quiz-body { flex: 1; max-width: 760px; width: 100%; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+  .topic-badge { display: inline-block; font-size: .72rem; font-weight: 600; padding: .25rem .75rem; border-radius: 999px; color: #fff; margin-bottom: .9rem; letter-spacing: .02em; }
+  .question-card { background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; }
+  .q-meta { font-size: .75rem; color: var(--muted); margin-bottom: .5rem; }
+  .q-text { font-size: 1.05rem; font-weight: 500; line-height: 1.6; }
+  .options { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.25rem; }
+  .opt-btn { display: flex; align-items: flex-start; gap: .75rem; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: .75rem; padding: .85rem 1rem; cursor: pointer; text-align: left; color: inherit; font: inherit; transition: background .12s, border-color .12s; width: 100%; }
+  .opt-btn:not(:disabled):hover { background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.25); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: .5rem; background: rgba(255,255,255,.09); display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; transition: background .12s; }
+  .opt-text { flex: 1; font-size: .95rem; line-height: 1.5; padding-top: .15rem; }
+  .opt-icon { flex-shrink: 0; font-size: 1.1rem; margin-top: .1rem; }
+  .opt-btn.correct { border-color: var(--green); background: rgba(34,197,94,.12); }
+  .opt-btn.correct .opt-letter { background: var(--green); color: #fff; }
+  .opt-btn.wrong { border-color: var(--red); background: rgba(239,68,68,.12); }
+  .opt-btn.wrong .opt-letter { background: var(--red); color: #fff; }
+  .opt-btn.reveal { border-color: rgba(34,197,94,.5); background: rgba(34,197,94,.07); }
+  .opt-btn.reveal .opt-letter { background: rgba(34,197,94,.3); color: #86efac; }
+  .opt-btn.dimmed { opacity: .35; }
+  .feedback-box { border-radius: .75rem; padding: .85rem 1rem; margin-bottom: 1.25rem; display: flex; align-items: flex-start; gap: .6rem; font-size: .9rem; font-weight: 500; }
+  .feedback-box.ok { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); color: #86efac; }
+  .feedback-box.bad { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; }
+  .feedback-box span { flex: 1; line-height: 1.45; }
+  .feedback-box strong { color: #fff; }
+  .nav-row { display: flex; gap: .6rem; }
+  .nav-btn { display: flex; align-items: center; gap: .4rem; padding: .75rem 1.1rem; border-radius: .75rem; border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--text); cursor: pointer; font: inherit; font-size: .9rem; transition: background .12s; }
+  .nav-btn:hover:not(:disabled) { background: rgba(255,255,255,.1); }
+  .nav-btn:disabled { opacity: .3; cursor: default; }
+  .nav-btn.primary { flex: 1; justify-content: center; font-weight: 600; color: #fff; border: none; }
+  .hint { flex: 1; text-align: center; color: var(--muted); font-size: .85rem; padding: .75rem 0; }
+
+  /* RESULTS */
+  #results { max-width: 760px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  .result-card { background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 1.25rem; padding: 2.5rem 1.5rem; text-align: center; margin-bottom: 1.25rem; }
+  .result-emoji { font-size: 3.5rem; margin-bottom: .5rem; }
+  .result-grade { font-size: 1.5rem; font-weight: 700; margin-bottom: .25rem; }
+  .result-unit { font-size: .85rem; color: var(--muted); margin-bottom: 2rem; }
+  .big-score { display: flex; align-items: baseline; justify-content: center; gap: .2rem; margin-bottom: 1.25rem; }
+  .big-score .num { font-size: 5rem; font-weight: 800; line-height: 1; }
+  .big-score .denom { font-size: 2rem; color: var(--muted); }
+  .score-bar-wrap { width: 100%; background: var(--bg3); border-radius: 999px; height: 10px; margin-bottom: .5rem; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 999px; transition: width 1s ease; }
+  .score-pct { font-size: .85rem; color: var(--muted); margin-bottom: 2rem; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: .75rem; }
+  .stat-box { border-radius: .75rem; padding: 1rem; }
+  .stat-box.g { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3); }
+  .stat-box.r { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); }
+  .stat-box.n { background: rgba(255,255,255,.05); border: 1px solid var(--border); }
+  .stat-box .val { font-size: 1.75rem; font-weight: 700; }
+  .stat-box.g .val { color: var(--green); }
+  .stat-box.r .val { color: var(--red); }
+  .stat-box .lbl { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
+  .result-actions { display: flex; gap: .75rem; margin-bottom: 1.5rem; }
+  .res-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: .85rem 1.25rem; border-radius: .75rem; cursor: pointer; font: inherit; font-size: .95rem; font-weight: 600; border: none; transition: opacity .15s; }
+  .res-btn:hover { opacity: .9; }
+  .res-btn.secondary { background: rgba(255,255,255,.07); border: 1px solid var(--border); color: var(--text); flex: 0 0 auto; }
+  .review-panel { background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 1.25rem; overflow: hidden; }
+  .review-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+  .review-header h3 { font-size: .95rem; font-weight: 600; }
+  .review-header p { font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+  .review-list { max-height: 60vh; overflow-y: auto; }
+  .review-item { display: flex; gap: .75rem; padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,.04); }
+  .review-item:last-child { border-bottom: none; }
+  .rev-icon { flex-shrink: 0; font-size: 1.1rem; margin-top: .1rem; }
+  .rev-body { flex: 1; min-width: 0; }
+  .rev-q { font-size: .85rem; color: #cbd5e1; margin-bottom: .3rem; line-height: 1.4; }
+  .rev-q .qn { color: var(--muted); margin-right: .3rem; }
+  .rev-wrong { font-size: .78rem; color: #f87171; margin-bottom: .15rem; }
+  .rev-correct { font-size: .78rem; color: #4ade80; }
+  .rev-topic { font-size: .72rem; color: var(--muted); margin-top: .2rem; font-style: italic; }
+  @media (max-width: 520px) { .hero h1 { font-size: 2rem; } .unit-body p { display: none; } .big-score .num { font-size: 3.5rem; } }
+</style>
+</head>
+<body>
+
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="hero-badge">📖 MSBTE Diploma Engineering</div>
+    <h1>Management <span>Quiz</span></h1>
+    <p class="sub">Subject Code: 315301</p>
+    <p class="sub">Comprehensive MCQ practice covering all 5 units. Select a unit to begin.</p>
+    <div class="hero-chips">
+      <div class="chip"><div class="chip-dot"></div> 510+ Questions</div>
+      <div class="chip"><div class="chip-dot" style="background:#60a5fa"></div> Instant Feedback</div>
+      <div class="chip"><div class="chip-dot" style="background:#a78bfa"></div> Answer Review</div>
+    </div>
+  </div>
+  <div class="units" id="unit-list"></div>
+  <p class="footer-note">Management (315301) · Diploma in Engineering & Technology · MSBTE</p>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="quiz-topbar">
+    <div class="quiz-topbar-inner">
+      <button class="back-btn" onclick="goHome()">&#8592; Back</button>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progress-label">Unit 1</span>
+          <span id="progress-fraction">1 / 102</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="score-pill" id="live-score">✓ 0</div>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div id="topic-badge" class="topic-badge">Topic</div>
+    <div class="question-card">
+      <div class="q-meta" id="q-meta">Question 1</div>
+      <div class="q-text" id="q-text">Loading...</div>
+    </div>
+    <div class="options" id="options-container"></div>
+    <div id="feedback" style="display:none"></div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prev-btn" onclick="prevQ()" disabled>&#8592; Prev</button>
+      <span class="hint" id="hint-text">Select an answer to continue</span>
+      <button class="nav-btn primary" id="next-btn" onclick="nextQ()" style="display:none">Next &#8594;</button>
+    </div>
+  </div>
+</section>
+
+<section id="results" class="screen">
+  <div class="result-card">
+    <div class="result-emoji" id="res-emoji">🏆</div>
+    <div class="result-grade" id="res-grade">Excellent!</div>
+    <div class="result-unit" id="res-unit">Unit 1</div>
+    <div class="big-score">
+      <div class="num" id="res-score">0</div>
+      <div class="denom" id="res-total">/102</div>
+    </div>
+    <div class="score-bar-wrap"><div class="score-bar" id="res-bar" style="width:0%"></div></div>
+    <div class="score-pct" id="res-pct">0% Score</div>
+    <div class="stat-grid">
+      <div class="stat-box g"><div class="val" id="res-correct">0</div><div class="lbl">Correct</div></div>
+      <div class="stat-box r"><div class="val" id="res-wrong">0</div><div class="lbl">Wrong</div></div>
+      <div class="stat-box n"><div class="val" id="res-total2">102</div><div class="lbl">Total</div></div>
+    </div>
+  </div>
+  <div class="result-actions">
+    <button class="res-btn secondary" onclick="goHome()">🏠 Home</button>
+    <button class="res-btn primary" id="restart-btn" onclick="restartQuiz()" style="flex:1">🔁 Restart Quiz</button>
+  </div>
+  <div class="review-panel">
+    <div class="review-header">
+      <h3>Answer Review</h3>
+      <p>All questions with correct answers highlighted</p>
+    </div>
+    <div class="review-list" id="review-list"></div>
+  </div>
+</section>
+
+<script>
+const UNITS = [
+{
+  id:1,
+  title:"Unit 1: Introduction to Management",
+  desc:"Management thoughts in Indian knowledge system, importance of management, Fayol's principles, levels of management, self-management skills, and managerial skills.",
+  color:"#3b82f6",
+  questions:[
+    {q:"Which ancient Indian text is considered one of the most significant contributions to management thoughts in ancient India?",o:["Ramayana","Mahabharata","Arthashastra","Vedas"],c:2,t:"Ancient Indian Management"},
+    {q:"Chanakya's Arthashastra was written approximately in the:",o:["6th Century BCE","4th Century BCE","2nd Century BCE","1st Century CE"],c:1,t:"Ancient Indian Management"},
+    {q:"Chanakya's intelligence network of spies can be compared to which modern business concept?",o:["Financial planning","Market research and competitive analysis","Human resource management","Supply chain management"],c:1,t:"Ancient Indian Management"},
+    {q:"In the Mahabharata, Lord Krishna's role as guide to Arjuna highlights the importance of:",o:["Warfare and combat","Mentorship and strategic thinking","Religious rituals","Agriculture"],c:1,t:"Ancient Indian Management"},
+    {q:"Karma Yoga as advised by Lord Krishna to Arjuna is similar to which modern management concept?",o:["Emotional decision-making","Rational, data-driven decisions","Authoritative leadership","Centralized management"],c:1,t:"Ancient Indian Management"},
+    {q:"Lord Rama's assignment of Hanuman for intelligence work is most similar to which modern practice?",o:["Random task allocation","Task allocation based on employee strengths","Centralized command","Ignoring individual skills"],c:1,t:"Ancient Indian Management"},
+    {q:"Rama's acceptance of Bibhishana into his team highlights which management concept?",o:["Rigid leadership","Adaptive leadership","Autocratic management","Rule-based decision-making"],c:1,t:"Ancient Indian Management"},
+    {q:"Chandragupta's empire had a hierarchical administration with ministers, local governors, and military officers. This mirrors which modern structure?",o:["Flat organizational structure","Corporate hierarchy with CEO and managers","Cooperative management","Matrix organization"],c:1,t:"Ancient Indian Management"},
+    {q:"The Vedas, Upanishads, Ramayana, Mahabharata, and Arthashastra documented principles of:",o:["Only religious practices","Leadership, organization, strategy, teamwork, and administration","Only economic policies","Military warfare only"],c:1,t:"Ancient Indian Management"},
+    {q:"Which ancient Indian ruler is mentioned as an example of management thoughts in Medieval India?",o:["Ashoka","Akbar","Chhatrapati Shivaji Maharaj","Chandragupta"],c:2,t:"Medieval Indian Management"},
+    {q:"Chhatrapati Shivaji Maharaj's system of 'Ashta Pradhan' refers to:",o:["Eight military battalions","Eight ministers handling various departments","Eight forts he built","Eight tax policies"],c:1,t:"Medieval Indian Management"},
+    {q:"Shivaji Maharaj's guerrilla warfare tactics made his forces:",o:["Rigid and predictable","Agile and unpredictable","Large and powerful","Dependent on foreign help"],c:1,t:"Medieval Indian Management"},
+    {q:"Which fort is specifically mentioned as an example of Shivaji Maharaj's strategic fort management?",o:["Sindhudurg","Raigad","Purandar","Torna"],c:1,t:"Medieval Indian Management"},
+    {q:"Shivaji Maharaj replaced the Jagirdari system with:",o:["A feudal system","Direct tax collection","Foreign taxation","No taxation"],c:1,t:"Medieval Indian Management"},
+    {q:"Shivaji Maharaj developed a strong naval force primarily to:",o:["Trade with Europe","Protect the Konkan coastline from foreign invasions","Explore new territories","Defeat the Mughals at sea"],c:1,t:"Medieval Indian Management"},
+    {q:"Which Indian company is cited as pioneering modern industrial management in India?",o:["Infosys","Reliance","Tata Group","Wipro"],c:2,t:"Modern Indian Management"},
+    {q:"J.R.D. Tata introduced which key concept in Indian industries?",o:["Guerrilla management","Professional management","Decentralized management","Autocratic management"],c:1,t:"Modern Indian Management"},
+    {q:"Narayana Murthy introduced which model at Infosys that enabled remote project management?",o:["Domestic Delivery Model","Global Delivery Model (GDM)","Local Service Model","National Management Model"],c:1,t:"Modern Indian Management"},
+    {q:"Azim Premji turned which company into a global IT leader?",o:["Infosys","TCS","Wipro","HCL"],c:2,t:"Modern Indian Management"},
+    {q:"Flipkart's introduction of cash-on-delivery (COD) is an example of:",o:["Global standardization","Adapting to the Indian market","Ignoring customer preferences","Cost-cutting strategy"],c:1,t:"Modern Indian Management"},
+    {q:"Management is defined as the process of planning, organizing, leading, and controlling resources to achieve:",o:["Personal goals","Organizational goals","Government targets","Individual profits"],c:1,t:"Importance of Management"},
+    {q:"Which company's use of lean manufacturing is cited as an example of enhancing efficiency?",o:["Apple","Toyota","Netflix","Google"],c:1,t:"Importance of Management"},
+    {q:"Netflix's shift from DVD rentals to online streaming is an example of which importance of management?",o:["Achieving organizational goals","Enhances efficiency","Facilitates adaptability","Improves decision-making"],c:2,t:"Importance of Management"},
+    {q:"Google's flexible work hours and creative spaces are examples of management ensuring:",o:["Economic growth","Innovation","Employee satisfaction","Adaptability"],c:2,t:"Importance of Management"},
+    {q:"Tesla's investment in electric vehicle research demonstrates management's role in:",o:["Employee satisfaction","Economic growth","Encouraging innovation","Decision-making"],c:2,t:"Importance of Management"},
+    {q:"Which characteristic of management states that all managerial activities aim to achieve specific business objectives?",o:["Continuous process","Goal-oriented","Universal application","Multidisciplinary"],c:1,t:"Characteristics of Management"},
+    {q:"Management is described as 'continuous process' because:",o:["It is done only once a year","It evolves as the organization grows","It is fixed and never changes","It only applies to large companies"],c:1,t:"Characteristics of Management"},
+    {q:"Nokia's failure due to inability to adapt to smartphone trends illustrates which characteristic?",o:["Goal-oriented","Continuous process","Dynamic in nature","Universal application"],c:2,t:"Characteristics of Management"},
+    {q:"HR managers using psychology to improve employee relations demonstrates which management characteristic?",o:["Goal-oriented","Universal application","Multidisciplinary","Dynamic in nature"],c:2,t:"Characteristics of Management"},
+    {q:"A football coach managing players and strategies is similar to a corporate manager. This illustrates which characteristic?",o:["Dynamic in nature","Continuous process","Universal application","Multidisciplinary"],c:2,t:"Characteristics of Management"},
+    {q:"Which function of management involves setting organizational objectives and deciding how to achieve them?",o:["Organizing","Planning","Directing","Controlling"],c:1,t:"Functions of Management"},
+    {q:"The process of grouping tasks, allocating resources, and establishing a clear hierarchy is called:",o:["Planning","Organizing","Directing","Staffing"],c:1,t:"Functions of Management"},
+    {q:"Hiring, training, and managing employees to ensure the right people are in the right roles is called:",o:["Planning","Organizing","Staffing","Directing"],c:2,t:"Functions of Management"},
+    {q:"Which management function involves motivating, guiding, and supervising employees?",o:["Planning","Organizing","Staffing","Directing"],c:3,t:"Functions of Management"},
+    {q:"The management function that monitors performance and takes corrective actions if necessary is:",o:["Planning","Directing","Controlling","Staffing"],c:2,t:"Functions of Management"},
+    {q:"A call center manager introducing incentives to encourage employees is an example of which function?",o:["Planning","Organizing","Controlling","Directing"],c:3,t:"Functions of Management"},
+    {q:"A manufacturing company using regular inspections to identify defects demonstrates which function?",o:["Planning","Staffing","Controlling","Directing"],c:2,t:"Functions of Management"},
+    {q:"Kodak's failure to adopt digital cameras is an example of which management challenge?",o:["Globalization","Technological advancements","Workforce diversity","Ethical issues"],c:1,t:"Challenges in Management"},
+    {q:"McDonald's offering different menus in India and Japan is an example of adapting to:",o:["Workforce diversity","Economic uncertainty","Globalization","Change management"],c:2,t:"Challenges in Management"},
+    {q:"Volkswagen's backlash for faking emissions data is an example of which challenge?",o:["Globalization","Ethical issues","Economic uncertainty","Sustainability concerns"],c:1,t:"Challenges in Management"},
+    {q:"Airlines struggling during the COVID-19 pandemic is an example of which challenge?",o:["Workforce diversity","Change management","Economic uncertainty","Sustainability concerns"],c:2,t:"Challenges in Management"},
+    {q:"IBM restructuring its workforce to shift from hardware to software demonstrates:",o:["Economic uncertainty","Ethical issues","Change management","Globalization"],c:2,t:"Challenges in Management"},
+    {q:"F.W. Taylor is regarded as the Father of:",o:["Modern Management","Scientific Management","Administrative Management","Classical Management"],c:1,t:"Scientific Management"},
+    {q:"According to F.W. Taylor, scientific management is the art of knowing exactly what you want your men to do and seeing that they do it in:",o:["The fastest way","The best and cheapest way","The most efficient way","The most productive way"],c:1,t:"Scientific Management"},
+    {q:"Taylor's principle 'Science, not Rule of Thumb' focuses on:",o:["Using employee intuition","Scientific study and analysis of each element of work","Personal opinions of managers","Traditional practices"],c:1,t:"Scientific Management"},
+    {q:"'Mental Revolution' in Taylor's Scientific Management refers to a shift in thinking between:",o:["Customers and suppliers","Managers and workers","Government and industries","Investors and board members"],c:1,t:"Scientific Management"},
+    {q:"Taylor's principle 'Harmony, Not Discord' emphasized:",o:["Competition between workers","No conflict between workers and managers","Individual performance over teamwork","Management authority over workers"],c:1,t:"Scientific Management"},
+    {q:"Taylor's principle 'Cooperation, Not Individualism' suggests:",o:["Workers should compete with each other","Management should make all decisions alone","There should be cooperation between management and workers","Workers should avoid suggestions"],c:2,t:"Scientific Management"},
+    {q:"Taylor's fourth principle focuses on developing workers to their greatest efficiency through:",o:["Strict supervision","Scientific selection and training","Higher salaries only","Individual competition"],c:1,t:"Scientific Management"},
+    {q:"Henri Fayol is known as the:",o:["Father of Scientific Management","Father of Modern Management Theory","Father of Human Relations","Father of Operations Management"],c:1,t:"Fayol's Principles"},
+    {q:"Fayol's principle of 'Division of Work' aims to enhance:",o:["Employee satisfaction","Quality of product and productivity","Communication","Innovation"],c:1,t:"Fayol's Principles"},
+    {q:"According to Fayol, 'Authority and Responsibility' means:",o:["Authority without responsibility","Authority facilitates management and responsibility makes them accountable","Responsibility without authority","Equal authority for all"],c:1,t:"Fayol's Principles"},
+    {q:"Fayol's principle stating an employee should have only one boss is called:",o:["Unity of Direction","Scalar Chain","Unity of Command","Centralization"],c:2,t:"Fayol's Principles"},
+    {q:"Fayol's principle that all people in a company should have one goal and motive is:",o:["Unity of Command","Unity of Direction","Scalar Chain","Division of Work"],c:1,t:"Fayol's Principles"},
+    {q:"Which Fayol principle indicates a company should work unitedly towards the organization's interest rather than personal interest?",o:["Unity of Command","Remuneration","Subordination of Individual Interest","Equity"],c:2,t:"Fayol's Principles"},
+    {q:"Fayol's 'Remuneration' principle states that pay should ideally be according to:",o:["Company profits only","Individual efforts put forth","Seniority of employees","Market rates only"],c:1,t:"Fayol's Principles"},
+    {q:"Fayol's 'Centralization' principle stresses:",o:["All power at top level","Balance between hierarchy and division of power","Complete decentralization","Power only at lower levels"],c:1,t:"Fayol's Principles"},
+    {q:"The 'Scalar Chain' principle by Fayol highlights that hierarchy steps should be from:",o:["Bottom to top","Top to the lowest","Middle to top","Randomly"],c:1,t:"Fayol's Principles"},
+    {q:"Fayol's principle that ensures no employees face discrimination is called:",o:["Order","Equity","Stability","Initiative"],c:1,t:"Fayol's Principles"},
+    {q:"Which principle of Fayol states that an employee delivers the best if they feel secure in their job?",o:["Equity","Order","Stability of Tenure","Esprit de Corps"],c:2,t:"Fayol's Principles"},
+    {q:"'Esprit de Corps' as per Fayol refers to:",o:["Individual performance","Team spirit and unity among employees","Financial management","Authority structure"],c:1,t:"Fayol's Principles"},
+    {q:"Fayol's principle of 'Initiative' means:",o:["Workers should follow orders only","Management should support employees to take initiatives","Only top management should take initiatives","Initiative leads to conflict"],c:1,t:"Fayol's Principles"},
+    {q:"According to Fayol, 'Order' in a company means:",o:["Military discipline","A well-defined work order to maintain a favourable work culture","Centralized authority","Strict rules only"],c:1,t:"Fayol's Principles"},
+    {q:"How many principles of management did Henri Fayol introduce?",o:["10","12","14","16"],c:2,t:"Fayol's Principles"},
+    {q:"The senior most executives of an organization are found at which level?",o:["Middle Level","Lower Level","Top Level","Supervisory Level"],c:2,t:"Levels of Management"},
+    {q:"Which level of management serves as a link between Top Level and Lower Level Management?",o:["Supervisory Level","Operational Level","Middle Level","Executive Level"],c:2,t:"Levels of Management"},
+    {q:"The Lower Level Management is also known as:",o:["Executive Management","Strategic Management","Supervisory or Operational Level Management","Policy Management"],c:2,t:"Levels of Management"},
+    {q:"Which level of management directly interacts with the actual workforce?",o:["Top Level","Middle Level","Lower Level","Strategic Level"],c:2,t:"Levels of Management"},
+    {q:"Listening to workers' issues and reporting them to middle-level managers is a function of:",o:["Top Level Management","Middle Level Management","Lower Level Management","All levels equally"],c:2,t:"Levels of Management"},
+    {q:"Ensuring a safe and proper work environment is a responsibility of:",o:["Top Level Management only","Middle Level Management only","Lower Level Management","Board of Directors"],c:2,t:"Levels of Management"},
+    {q:"Which level of management makes long-term strategic decisions and sets the company vision?",o:["Lower Level","Middle Level","Top Level","Supervisory Level"],c:2,t:"Levels of Management"},
+    {q:"Motivating employees by welcoming their suggestions and rewarding good ideas is done by:",o:["Board of Directors","Lower Level Management","Top Level Management","Shareholders"],c:1,t:"Levels of Management"},
+    {q:"Self-management is the conscious practice of directing one's own:",o:["Others' behaviors","Behaviors, thoughts, and emotions","Company policies","Team activities"],c:1,t:"Self-management Skills"},
+    {q:"Self-awareness is described as having an internal compass that guides us toward our goals. It is the ability to recognize and understand our own:",o:["Competitors' strategies","Emotions, thoughts, values, and motivations","Team members' performance","Market trends"],c:1,t:"Self-management Skills"},
+    {q:"The ability to control impulses and follow through on commitments is called:",o:["Self-awareness","Self-motivation","Self-discipline","Goal setting"],c:2,t:"Self-management Skills"},
+    {q:"Intrinsic motivation is driven by:",o:["External rewards and recognition","Personal interest, enjoyment, or satisfaction","Fear of consequences","Peer pressure"],c:1,t:"Self-management Skills"},
+    {q:"Extrinsic motivation comes from:",o:["Personal values","Internal passion","External sources like rewards and praise","Self-satisfaction"],c:2,t:"Self-management Skills"},
+    {q:"Values-based motivation stems from:",o:["Core values and beliefs","External incentives","Fear of failure","Peer influence"],c:0,t:"Self-management Skills"},
+    {q:"SMART goals stand for Specific, Measurable, Achievable, Relevant, and:",o:["Timely","Time-bound","Trackable","Targeted"],c:1,t:"Self-management Skills"},
+    {q:"The 'A' in SMART goal setting represents:",o:["Ambiguous","Achievable","Aggressive","Adaptive"],c:1,t:"Self-management Skills"},
+    {q:"The 'R' in SMART goal setting represents:",o:["Realistic","Reasonable","Relevant","Reliable"],c:2,t:"Self-management Skills"},
+    {q:"Procrastination is described as the greatest enemy of:",o:["Self-awareness","Time management","Stress management","Goal setting"],c:1,t:"Self-management Skills"},
+    {q:"Work-life balance ensures individuals allocate adequate time for:",o:["Only professional tasks","Work and family","Office work only","Work, family, health, and leisure"],c:3,t:"Self-management Skills"},
+    {q:"Excessive multitasking leads to:",o:["Increased focus","More efficiency","Mental fatigue","Better decision-making"],c:2,t:"Self-management Skills"},
+    {q:"Which of the following is a physical symptom of excessive stress?",o:["Increased creativity","Better relationships","Headaches and fatigue","Higher productivity"],c:2,t:"Self-management Skills"},
+    {q:"Stress management is about:",o:["Eliminating stress completely","Developing healthy coping mechanisms","Avoiding all pressures","Ignoring stress symptoms"],c:1,t:"Self-management Skills"},
+    {q:"Setting boundaries and managing time effectively are key strategies for:",o:["Self-discipline","Goal setting","Work-life balance","Decision-making"],c:2,t:"Self-management Skills"},
+    {q:"The first step in the goal-setting process is:",o:["Prioritize goals","Define SMART goals","Brainstorm potential goals","Develop action plans"],c:2,t:"Self-management Skills"},
+    {q:"Negotiation skills involve reaching mutually beneficial agreements through:",o:["Force and authority","Discussion and compromise","Avoidance of conflict","Legal action"],c:1,t:"Managerial Skills"},
+    {q:"Team management is the ability to lead, coordinate, and motivate a group to:",o:["Compete with each other","Achieve common goals","Follow strict procedures","Avoid conflicts"],c:1,t:"Managerial Skills"},
+    {q:"Conflict resolution is the ability to handle and resolve disputes in a:",o:["Strict and punitive manner","Fair and constructive manner","One-sided manner","Avoiding manner"],c:1,t:"Managerial Skills"},
+    {q:"Constructive feedback should be:",o:["Vague and general","Negative and discouraging","Specific, timely, and solution-focused","Avoided in professional settings"],c:2,t:"Managerial Skills"},
+    {q:"Leadership involves inspiring, guiding, and:",o:["Controlling employees","Influencing others toward goals","Micromanaging tasks","Setting rigid rules"],c:1,t:"Managerial Skills"},
+    {q:"A manager offering a discount in exchange for a longer contract term demonstrates:",o:["Conflict resolution","Team management","Negotiation skills","Leadership"],c:2,t:"Managerial Skills"},
+    {q:"Strong team management leads to:",o:["Decreased productivity","Improved efficiency and employee satisfaction","Increased conflicts","Less need for leadership"],c:1,t:"Managerial Skills"},
+    {q:"A manager redistributing workload fairly to resolve employee disputes demonstrates:",o:["Negotiation","Leadership","Conflict resolution","Feedback"],c:2,t:"Managerial Skills"},
+    {q:"Which managerial skill is crucial in business deals, salary discussions, and conflict resolution?",o:["Team management","Negotiation skills","Feedback","Leadership"],c:1,t:"Managerial Skills"},
+    {q:"A leader who sets a vision and leads by example contributes to:",o:["Employee disengagement","Organizational success","Increased conflicts","Lack of motivation"],c:1,t:"Managerial Skills"},
+    {q:"Which of the following is the primary goal of scientific management?",o:["Increasing employee satisfaction","Enhancing workforce efficiency through scientific methods","Reducing management hierarchy","Promoting employee autonomy"],c:1,t:"Scientific Management"},
+    {q:"The principle that suggests competition should be replaced by cooperation between management and workers is:",o:["Harmony, Not Discord","Cooperation, Not Individualism","Science, Not Rule of Thumb","Development of Workers"],c:1,t:"Scientific Management"},
+    {q:"According to management definition, resources include:",o:["Only financial resources","Only human resources","Human, financial, material, and technological resources","Only material resources"],c:2,t:"Importance of Management"},
+    {q:"A school principal ensuring teachers and students meet academic targets is an example of management being:",o:["Multidisciplinary","Universal application","Goal-oriented","Dynamic"],c:2,t:"Characteristics of Management"},
+  ]
+},
+{
+  id:2,
+  title:"Unit 2: Product, Operations & Project Management",
+  desc:"Creativity techniques, new product development, change management, product management, Agile methodology, project management, and project management tools.",
+  color:"#10b981",
+  questions:[
+    {q:"What is the primary goal of brainstorming?",o:["To find a single best solution","To generate a large number of ideas without judgment","To analyze existing ideas systematically","To criticize and refine ideas immediately"],c:1,t:"Creativity Techniques"},
+    {q:"Which of the following is NOT a rule of traditional brainstorming?",o:["Encourage wild ideas","Defer judgment","Critique ideas immediately","Aim for quantity over quality"],c:2,t:"Creativity Techniques"},
+    {q:"SCAMPER in the Checklist Method stands for Substitute, Combine, Adapt, Modify, Put to another use, Eliminate, and:",o:["Repeat","Reverse","Relate","Refine"],c:1,t:"Creativity Techniques"},
+    {q:"The Checklist technique is primarily used to:",o:["Generate random ideas","Evaluate ideas systematically using a predefined list","Reverse an existing idea","Reduce the number of ideas"],c:1,t:"Creativity Techniques"},
+    {q:"In Reverse Brainstorming, participants first identify ways to:",o:["Solve the problem directly","Worsen the problem","Evaluate existing solutions","Prioritize ideas"],c:1,t:"Creativity Techniques"},
+    {q:"Morphological Analysis is best suited for problems that:",o:["Have only one correct solution","Can be broken down into independent parameters","Do not require creative input","Are solved best using a checklist"],c:1,t:"Creativity Techniques"},
+    {q:"The Six Thinking Hats technique was developed by:",o:["F.W. Taylor","Henri Fayol","Edward de Bono","Peter Drucker"],c:2,t:"Creativity Techniques"},
+    {q:"In Six Thinking Hats, the White Hat focuses on:",o:["Emotions and intuitions","Facts and data","Risks and drawbacks","Creativity and alternatives"],c:1,t:"Creativity Techniques"},
+    {q:"The Red Hat in Six Thinking Hats represents:",o:["Logic and facts","Caution and risk assessment","Emotions and intuition","Creativity and innovation"],c:2,t:"Creativity Techniques"},
+    {q:"The Black Hat in Six Thinking Hats is used to:",o:["Generate new ideas","Look at the problem with optimism","Identify risks, weaknesses, and potential problems","Encourage emotional viewpoints"],c:2,t:"Creativity Techniques"},
+    {q:"The Yellow Hat in Six Thinking Hats highlights:",o:["Facts and data","Risks and drawbacks","Benefits and positives","Emotions and intuition"],c:2,t:"Creativity Techniques"},
+    {q:"The Green Hat in Six Thinking Hats encourages:",o:["Critical analysis","Factual thinking","Creativity and alternative ideas","Risk assessment"],c:2,t:"Creativity Techniques"},
+    {q:"The Blue Hat in Six Thinking Hats:",o:["Focuses on emotions","Manages the thinking process and ensures focus","Identifies risks","Encourages creativity"],c:1,t:"Creativity Techniques"},
+    {q:"Creativity technique that involves systematically varying parameters of a problem to explore new solutions:",o:["Brainstorming","Morphological Analysis","Checklist method","Reverse brainstorming"],c:1,t:"Creativity Techniques"},
+    {q:"Variants of brainstorming include classical brainstorming, brain writing, and:",o:["Digital brainstorming","Electronic brainstorming","Virtual brainstorming","Remote brainstorming"],c:1,t:"Creativity Techniques"},
+    {q:"What is the first stage of the New Product Development (NPD) process?",o:["Market Testing","Idea Generation","Product Development","Commercialization"],c:1,t:"New Product Development"},
+    {q:"In NPD, Idea Screening evaluates ideas for:",o:["Customer preferences only","Feasibility, profitability, and alignment with business goals","Production costs only","Market size only"],c:1,t:"New Product Development"},
+    {q:"In which NPD stage are product concepts developed and tested with potential customers?",o:["Idea Generation","Business Analysis","Concept Development & Testing","Market Testing"],c:2,t:"New Product Development"},
+    {q:"Business Analysis in NPD involves:",o:["Creating a prototype","Estimating costs, potential revenue, pricing, and market size","Launching the product","Gathering customer feedback post-launch"],c:1,t:"New Product Development"},
+    {q:"A prototype is created during which NPD stage?",o:["Idea Screening","Concept Development","Business Analysis","Product Development & Prototyping"],c:3,t:"New Product Development"},
+    {q:"Market Testing in NPD involves:",o:["Full-scale product launch","Small-scale launch to gather customer feedback","Creating the prototype","Business analysis"],c:1,t:"New Product Development"},
+    {q:"The final stage of the NPD process is:",o:["Market Testing","Product Development","Business Analysis","Commercialization"],c:3,t:"New Product Development"},
+    {q:"A company using a controlled launch in a limited market to evaluate performance is called:",o:["Market Penetration","Test Marketing","Product Development","Idea Screening"],c:1,t:"New Product Development"},
+    {q:"Which of the following is a risk associated with new product development?",o:["High development costs","Market acceptance uncertainty","Competitive imitation","All of the above"],c:3,t:"New Product Development"},
+    {q:"After the product is launched, which NPD stage focuses on ongoing refinement based on customer feedback?",o:["Market Testing","Commercialization","Continuous Improvement","Business Analysis"],c:2,t:"New Product Development"},
+    {q:"What is the primary goal of change management in an organization?",o:["To eliminate the need for change","To manage and implement change smoothly and effectively","To resist and slow down changes","To reduce employee involvement"],c:1,t:"Change Management"},
+    {q:"PESTEL analysis stands for Political, Economic, Social, Technological, Environmental, and:",o:["Leadership","Legal","Logistics","Learning"],c:1,t:"Change Management"},
+    {q:"Which of the following is NOT a stage in Kurt Lewin's Change Management Model?",o:["Unfreezing","Freezing","Changing","Refreezing"],c:1,t:"Change Management"},
+    {q:"Lewin's Change Model consists of which stages?",o:["Plan-Do-Check-Act","Define-Measure-Analyze-Improve-Control","Unfreeze-Change-Refreeze","Initiate-Plan-Execute-Close"],c:2,t:"Change Management"},
+    {q:"According to Kotter's 8-Step Change Model, the first step is:",o:["Develop a vision for change","Communicate the change vision","Establish a sense of urgency","Empower employees"],c:2,t:"Change Management"},
+    {q:"In the ADKAR Model of Change, 'D' stands for:",o:["Development","Desire","Decision","Direction"],c:1,t:"Change Management"},
+    {q:"Resistance to change in organizations can be caused by:",o:["Fear of the unknown","Lack of trust in leadership","Poor communication","All of the above"],c:3,t:"Change Management"},
+    {q:"Which is a strategy to overcome resistance to change?",o:["Avoiding employee feedback","Communicating the benefits of change clearly","Implementing changes without informing employees","Forcing employees to accept change"],c:1,t:"Change Management"},
+    {q:"Change agents in an organization are responsible for:",o:["Preventing change","Supporting and leading the change process","Resisting management decisions","Only informing employees about change"],c:1,t:"Change Management"},
+    {q:"What best defines Organizational Change?",o:["A minor shift in daily operations","The process of modifying structures, strategies, and procedures within an organization","A temporary adjustment","A method to avoid competition"],c:1,t:"Change Management"},
+    {q:"What is the primary role of product management?",o:["Managing employees in production units","Overseeing the development, launch, and success of a product","Handling only the marketing of a product","Ensuring products are produced at the lowest cost"],c:1,t:"Product Management"},
+    {q:"A Product Manager (PM) acts as the bridge between:",o:["Customers and competitors","Customers, business stakeholders, engineering, and marketing teams","Production and finance teams only","Suppliers and distributors"],c:1,t:"Product Management"},
+    {q:"Which is NOT a key responsibility of a product manager?",o:["Defining product vision","Conducting market research","Setting financial policies","Coordinating with development teams"],c:2,t:"Product Management"},
+    {q:"A product lifecycle includes which stages?",o:["Introduction, Growth, Maturity, Decline","Planning, Execution, Profit, Loss","Research, Development, Selling, Disposal","Creation, Testing, Selling, Discontinuation"],c:0,t:"Product Management"},
+    {q:"Sustainable product design primarily aims to:",o:["Reduce environmental impact while ensuring profitability","Maximize short-term profits","Use only expensive eco-friendly materials","Increase production speed"],c:0,t:"Product Management"},
+    {q:"The concept of 'Cradle-to-Cradle' refers to:",o:["A design approach ensuring products are fully recyclable or reusable","A method for reducing production costs","A sales strategy for increasing profits","A process for handling product failures"],c:0,t:"Product Management"},
+    {q:"The Circular Economy in product management focuses on:",o:["Reducing, reusing, and recycling materials","Increasing product disposal rates","Creating products that cannot be repaired","Selling products only in limited markets"],c:0,t:"Product Management"},
+    {q:"Life Cycle Assessment (LCA) is important in sustainable product design because:",o:["It analyzes the environmental impact from production to disposal","It focuses only on marketing strategies","It ensures the product is designed at the lowest cost","It is used only for government regulations"],c:0,t:"Product Management"},
+    {q:"Eco-Design in product management means:",o:["A design process integrating environmental considerations into every lifecycle stage","A method to reduce product quality for cost savings","A short-term strategy to improve sales","A focus on using only natural colors in packaging"],c:0,t:"Product Management"},
+    {q:"Extended Producer Responsibility (EPR) means:",o:["Manufacturers are responsible for the entire lifecycle including disposal and recycling","Consumers are solely responsible for recycling","Companies are not required to consider environmental impact","EPR is a voluntary program with no legal implications"],c:0,t:"Product Management"},
+    {q:"Agile Product Management is an approach emphasizing continuous improvement, customer feedback, and:",o:["Linear process","Cross-functional collaboration","Rigid planning","Centralized decision-making"],c:1,t:"Agile Management"},
+    {q:"The Agile Manifesto was published in:",o:["1995","1998","2001","2005"],c:2,t:"Agile Management"},
+    {q:"How many core values does the Agile Manifesto outline?",o:["2","4","6","12"],c:1,t:"Agile Management"},
+    {q:"One of the 4 core values of Agile is 'Individuals and interactions over:'",o:["Customer collaboration","Processes and tools","Working software","Responding to change"],c:1,t:"Agile Management"},
+    {q:"Agile values 'Working software (or product) over:'",o:["Customer collaboration","Comprehensive documentation","Responding to change","Processes and tools"],c:1,t:"Agile Management"},
+    {q:"How many Agile Principles are outlined in the Agile Manifesto?",o:["8","10","12","14"],c:2,t:"Agile Management"},
+    {q:"Agile's benefit of 'Faster Time-to-Market' means:",o:["Eliminating testing","Delivering small, usable product increments quickly","Skipping product requirements","Working without a plan"],c:1,t:"Agile Management"},
+    {q:"Which Agile principle states 'Welcome changing requirements, even late in development'?",o:["Principle 1","Principle 2","Principle 5","Principle 10"],c:1,t:"Agile Management"},
+    {q:"In Agile, 'A working product is the primary measure of progress' is which principle?",o:["Principle 3","Principle 5","Principle 7","Principle 9"],c:2,t:"Agile Management"},
+    {q:"Agile's principle of 'Simplicity' means:",o:["Making complex designs","Maximizing the amount of work not done","Avoiding teamwork","Creating detailed documentation"],c:1,t:"Agile Management"},
+    {q:"Project management ensures projects are completed on time, within scope, and:",o:["With maximum resources","On budget","With minimum staff","Without any risks"],c:1,t:"Project Management"},
+    {q:"PMBOK stands for:",o:["Project Management Business Operations Knowledge","Project Management Body of Knowledge","Program Management Business Operations Kit","Project Monitoring Body of Knowledge"],c:1,t:"Project Management"},
+    {q:"Preventing 'scope creep' is part of which area of project management?",o:["Time Management","Cost Management","Scope Management","Risk Management"],c:2,t:"Project Management"},
+    {q:"Gantt charts and Critical Path Method (CPM) are tools used in:",o:["Cost Management","Time Management","Quality Management","Risk Management"],c:1,t:"Project Management"},
+    {q:"Six Sigma and TQM are tools used in which area of project management?",o:["Scope Management","Time Management","Quality Management","Risk Management"],c:2,t:"Project Management"},
+    {q:"Developing contingency plans is part of which project management area?",o:["Quality Management","Time Management","Procurement Management","Risk Management"],c:3,t:"Project Management"},
+    {q:"The 4 Ps of Project Management are People, Process, Product, and:",o:["Plan","Project","Policy","Procurement"],c:1,t:"Project Management"},
+    {q:"The first phase of the Project Life Cycle is:",o:["Planning","Execution","Initiation","Closure"],c:2,t:"Project Management"},
+    {q:"Risk assessment and resource allocation happen during which phase?",o:["Initiation","Planning","Execution","Monitoring & Controlling"],c:1,t:"Project Management"},
+    {q:"Tracking progress using KPIs and adjusting plans as needed occurs during:",o:["Planning","Execution","Monitoring & Controlling","Closure"],c:2,t:"Project Management"},
+    {q:"Finalizing deliverables and conducting post-project evaluation happens in which phase?",o:["Initiation","Planning","Execution","Closure"],c:3,t:"Project Management"},
+    {q:"Slack, Trello, and Jira are mentioned as tools for which project management area?",o:["Cost Management","Communication Management","Risk Management","Procurement Management"],c:1,t:"Project Management"},
+    {q:"PERT stands for:",o:["Program Evaluation and Review Technique","Project Estimation and Resource Technique","Process Evaluation and Reporting Tool","Program Efficiency and Review Technique"],c:0,t:"Project Management Tools"},
+    {q:"PERT uses how many time estimates?",o:["One","Two","Three","Four"],c:2,t:"Project Management Tools"},
+    {q:"In PERT, the Optimistic time (O) represents:",o:["Worst-case scenario","Best-case scenario","Expected duration","Average duration"],c:1,t:"Project Management Tools"},
+    {q:"The PERT Expected Time formula is:",o:["TE = (O+M+P)/3","TE = (O+4M+P)/6","TE = (O+2M+P)/4","TE = (O+3M+P)/5"],c:1,t:"Project Management Tools"},
+    {q:"CPM (Critical Path Method) focuses on identifying:",o:["The shortest sequence of tasks","The longest sequence of dependent tasks","The cheapest project path","The riskiest project path"],c:1,t:"Project Management Tools"},
+    {q:"PERT is best suited for:",o:["Construction projects with predictable durations","Uncertain, research-based projects","Manufacturing projects","Simple projects with fixed timelines"],c:1,t:"Project Management Tools"},
+    {q:"CPM is best suited for:",o:["R&D and Innovation projects","IT projects with uncertain timelines","Predictable, repetitive projects like construction","Creative projects with unknown durations"],c:2,t:"Project Management Tools"},
+    {q:"A Gantt chart is a visual representation of:",o:["Project budget","Project schedule showing tasks, durations, and dependencies","Team structure","Risk assessment"],c:1,t:"Project Management Tools"},
+    {q:"Top-Down Estimation is based on:",o:["Detailed individual task estimates","Past projects or expert judgment","Mathematical models only","Customer requirements"],c:1,t:"Project Management Tools"},
+    {q:"Bottom-Up Estimation means:",o:["Based on past projects","Each task is estimated separately and aggregated","Using historical data and mathematical models","Using optimistic, pessimistic, and most likely estimates"],c:1,t:"Project Management Tools"},
+    {q:"Three-Point Estimation uses:",o:["One time estimate","Two time estimates","Optimistic, Pessimistic, and Most Likely estimates","Only expert judgment"],c:2,t:"Project Management Tools"},
+    {q:"Direct Costs in a project budget include:",o:["Utilities and admin expenses","Labor, materials, equipment, subcontractors","Contingency reserve","Rent and overhead"],c:1,t:"Project Management Tools"},
+    {q:"Contingency Reserve in a project budget is extra funds for:",o:["Employee bonuses","Regular expenses","Unexpected risks","Marketing activities"],c:2,t:"Project Management Tools"},
+    {q:"Project teams in IT companies like TCS, Infosys are mainly:",o:["Permanent teams","Project-based temporary teams","Departmental teams","Outsourced teams"],c:1,t:"Project Management Tools"},
+    {q:"A disadvantage of project teams is:",o:["Quick decision making","Maximum use of specialist knowledge","Members feel insecurity due to short-term recruitment","Focused attention on the project"],c:2,t:"Project Management Tools"},
+    {q:"Which creativity technique encourages unconventional thinking by first listing negative ideas?",o:["Brainstorming","Checklist Method","Reverse Brainstorming","Morphological Analysis"],c:2,t:"Creativity Techniques"},
+    {q:"The main advantage of using the checklist technique in creativity is:",o:["Limits the number of ideas for better focus","Encourages rapid and random idea generation","Provides a structured way to refine and expand ideas","Prevents mistakes by following strict rules"],c:2,t:"Creativity Techniques"},
+    {q:"Which is NOT a source of idea generation for new products?",o:["Customers","Competitors","Government Regulations","Employee Layoffs"],c:3,t:"New Product Development"},
+    {q:"Agile product management differs from traditional management in that it:",o:["Follows a rigid, linear process","Embraces adaptability, speed, and incremental value delivery","Avoids customer feedback","Has fixed plans that cannot change"],c:1,t:"Agile Management"},
+    {q:"Risk Reduction in Agile is achieved through:",o:["Avoiding testing","Big bang releases","Continuous testing and iterations to catch issues early","Centralized decision-making"],c:2,t:"Agile Management"},
+    {q:"Parametric Estimation uses:",o:["Past projects","Individual task estimates","Historical data and mathematical models","Expert judgment only"],c:2,t:"Project Management Tools"},
+    {q:"Communication Management in project management uses tools like:",o:["Excel and Word only","Slack, Trello, or Jira","Physical notice boards only","Phone calls only"],c:1,t:"Project Management"},
+    {q:"Stakeholder Management involves:",o:["Managing only the project team","Managing relationships with clients, sponsors, and team members","Only financial stakeholders","Only internal employees"],c:1,t:"Project Management"},
+    {q:"In the Agile principle, 'Sustainable development' means:",o:["Using renewable energy","Maintaining a constant development pace indefinitely","Reducing project costs","Eliminating technical debt"],c:1,t:"Agile Management"},
+    {q:"Procurement Management in project management handles:",o:["Employee recruitment","Contracts and vendor management","Customer relationships","Internal training"],c:1,t:"Project Management"},
+    {q:"The focus of PERT is on:",o:["Task dependency and efficiency","Time management and uncertainty","Cost management","Quality management"],c:1,t:"Project Management Tools"},
+    {q:"CPM helps in identifying:",o:["Employee performance","Slack time and resource allocation","Customer satisfaction","Market trends"],c:1,t:"Project Management Tools"},
+    {q:"Eco-friendly packaging that is biodegradable and reusable is an example of:",o:["Single-use plastic approach","Eco-friendly packaging approach","Cost-cutting approach","Branding approach"],c:1,t:"Product Management"},
+    {q:"Zoho continuously updating its software based on user feedback is an example of:",o:["Traditional product management","Agile product development","Batch production","Waterfall methodology"],c:1,t:"Agile Management"},
+    {q:"Paper Boat encouraging customers to return used pouches for recycling demonstrates:",o:["Market research","Circular Economy and End-of-Life Management","Traditional marketing","Cost management"],c:1,t:"Product Management"},
+    {q:"Amul sourcing milk from local farmers to ensure fair wages demonstrates:",o:["Market research","Ethical sourcing and supply chain sustainability","Digital marketing","Product testing"],c:1,t:"Product Management"},
+    {q:"Maruti Suzuki following ISO 14001 standards demonstrates:",o:["Production efficiency","Regulatory compliance and certifications","Marketing strategy","Employee welfare"],c:1,t:"Product Management"},
+    {q:"Which is NOT a benefit of Agile Product Management?",o:["Faster Time-to-Market","Customer-Centric Approach","Rigid long-term planning","Improved Collaboration"],c:2,t:"Agile Management"},
+    {q:"Human Resource Management within project management focuses on:",o:["Financial planning","Assigning roles, responsibilities, and optimizing team performance","Marketing strategies","Product design"],c:1,t:"Project Management"},
+    {q:"Quality Management in projects ensures outputs meet:",o:["Cost targets only","Predefined quality standards","Time targets only","Stakeholder expectations only"],c:1,t:"Project Management"},
+  ]
+},
+{
+  id:3,
+  title:"Unit 3: Management Practices",
+  desc:"Quality circles, Kaizen, Six Sigma, TQM, 5S, Kanban, TPM, Lean Manufacturing, ISO standards, ERP, and customer satisfaction.",
+  color:"#8b5cf6",
+  questions:[
+    {q:"A quality circle team is made up of:",o:["Only upper management","A group of workers from the same or different department","External consultants only","A group of customers"],c:1,t:"Quality Circles"},
+    {q:"A quality circle is primarily used for:",o:["Production planning only","Continuous improvement","Product design only","Strategic planning only"],c:1,t:"Quality Circles"},
+    {q:"The Pareto Analysis follows the rule that 80% of problems come from:",o:["80% of causes","50% of causes","20% of causes","30% of causes"],c:2,t:"Quality Circles"},
+    {q:"A Fishbone Diagram is also known as:",o:["Scatter Diagram","Ishikawa or Cause and Effect Diagram","Control Chart","Histogram"],c:1,t:"Quality Circles"},
+    {q:"In a Fishbone Diagram, the problem is placed at the:",o:["Tail of the fish","Head of the fish","Body of the fish","Fins of the fish"],c:1,t:"Quality Circles"},
+    {q:"Control Charts are used to:",o:["Map out processes visually","Monitor performance over time and identify variations","Visualize data distribution","Identify relationships between two variables"],c:1,t:"Quality Circles"},
+    {q:"A Histogram displays data to help identify:",o:["Root causes of problems","Patterns or trends in data distribution","Relationships between variables","Process flow"],c:1,t:"Quality Circles"},
+    {q:"Scatter Diagrams are used to identify:",o:["Root causes of problems","Process flow","Relationships between two variables","Data distribution"],c:2,t:"Quality Circles"},
+    {q:"The Five (5) Whys technique determines root cause by:",o:["Asking 'How?' five times","Asking 'What?' five times","Asking 'Why?' five times","Asking 'When?' five times"],c:2,t:"Quality Circles"},
+    {q:"SWOT Analysis in quality circles evaluates:",o:["Strengths, Weaknesses, Opportunities, Threats","Scope, Work, Operations, Time","Supply, Workflow, Output, Targets","Skills, Work, Operations, Tasks"],c:0,t:"Quality Circles"},
+    {q:"A Decision Matrix Analysis is used to:",o:["Identify root causes","Evaluate and prioritize multiple alternatives or solutions","Map process flow","Monitor performance over time"],c:1,t:"Quality Circles"},
+    {q:"Flowcharts in quality circles are used to:",o:["Identify relationships between variables","Visually map out processes and identify inefficiencies","Monitor process performance over time","Visualize data distribution"],c:1,t:"Quality Circles"},
+    {q:"Quality circles promote a culture of continuous improvement focusing on:",o:["Large capital investments","Small, incremental changes leading to long-term gains","Radical redesign of processes","Top-down decision making"],c:1,t:"Quality Circles"},
+    {q:"Quality circles help reduce costs by:",o:["Cutting employee salaries","Eliminating waste","Outsourcing production","Reducing product quality"],c:1,t:"Quality Circles"},
+    {q:"One objective of quality circles is to develop employee skills such as:",o:["Only technical skills","Problem-solving, decision-making, teamwork, and leadership","Only communication skills","Only financial skills"],c:1,t:"Quality Circles"},
+    {q:"Kaizen originated in which country?",o:["USA","Germany","Japan","India"],c:2,t:"Kaizen"},
+    {q:"'Kaizen' comes from the Japanese words 'kai' meaning change and 'zen' meaning:",o:["Better / Good","Fast","Continuous","Strong"],c:0,t:"Kaizen"},
+    {q:"Kaizen is a system of:",o:["Radical change and restructuring","Continuous improvement in quality, technology, processes, and culture","One-time quality improvement","Top-down management only"],c:1,t:"Kaizen"},
+    {q:"Which of the following is NOT included in the Kaizen system?",o:["Quality circles","JIT delivery","5S","Management by objectives (MBO)"],c:3,t:"Kaizen"},
+    {q:"The three types of Kaizen are individual-oriented (Suggestion System), group-oriented (Quality Circle), and:",o:["Customer-oriented","Management-oriented","Supplier-oriented","Government-oriented"],c:1,t:"Kaizen"},
+    {q:"One of Kaizen's objectives is to eliminate 'Muda', which means:",o:["Quality improvement","Waste","Employee satisfaction","Standardization"],c:1,t:"Kaizen"},
+    {q:"Which of the following is a benefit of Kaizen?",o:["Focuses on large, capital-intensive improvements","Provides immediate results","Delays implementation","Requires external consultants"],c:1,t:"Kaizen"},
+    {q:"Kaizen reduces waste in areas including:",o:["Only inventory waste","Inventory, waiting times, transportation, motion, skills, overproduction","Only time waste","Only material waste"],c:1,t:"Kaizen"},
+    {q:"Kaizen promotes which type of improvement approach?",o:["Reactive, addressing problems after they occur","Top-down decision-making only","Proactive, focusing on constant small improvements","Ignoring employee feedback"],c:2,t:"Kaizen"},
+    {q:"Kaizen involves every employee because:",o:["Only management knows the problems","Everyone is encouraged to come up with small improvement suggestions","Employees make all major decisions","It is mandatory by law"],c:1,t:"Kaizen"},
+    {q:"Six Sigma aims to reduce defects to:",o:["10 defects per million","3.4 defects per million","100 defects per million","1 defect per thousand"],c:1,t:"Six Sigma"},
+    {q:"The Greek symbol used in Six Sigma is:",o:["Alpha (α)","Beta (β)","Sigma (σ)","Delta (Δ)"],c:2,t:"Six Sigma"},
+    {q:"The main goal of Six Sigma methodology is:",o:["To eliminate defects and improve quality","To increase production speed","To reduce the number of employees","To lower operational costs without considering quality"],c:0,t:"Six Sigma"},
+    {q:"The Six Sigma process has how many stages?",o:["3","4","5","6"],c:2,t:"Six Sigma"},
+    {q:"DMAIC in Six Sigma stands for:",o:["Define, Monitor, Analyze, Improve, Control","Define, Measure, Analyze, Improve, Control","Design, Measure, Analyze, Implement, Control","Define, Measure, Assess, Improve, Control"],c:1,t:"Six Sigma"},
+    {q:"In Six Sigma, the 'Define' stage focuses on:",o:["Implementing solutions","Defining problems, customer needs, current capability","Monitoring the new process","Generating solutions"],c:1,t:"Six Sigma"},
+    {q:"The 'Measure' stage in Six Sigma involves:",o:["Generating solutions","Identifying statistical measures and collecting data","Implementing improvements","Standardizing processes"],c:1,t:"Six Sigma"},
+    {q:"Benchmarks are established during which Six Sigma stage?",o:["Define","Measure","Analyze","Improve"],c:2,t:"Six Sigma"},
+    {q:"The 'Improve' stage in Six Sigma involves:",o:["Monitoring the process","Generating and implementing solutions","Defining the problem","Collecting data"],c:1,t:"Six Sigma"},
+    {q:"Standardizing and documenting the new process happens in which Six Sigma stage?",o:["Define","Measure","Improve","Control"],c:3,t:"Six Sigma"},
+    {q:"TQM stands for:",o:["Total Quality Method","Total Quality Management","Technical Quality Monitoring","Total Quantity Management"],c:1,t:"TQM"},
+    {q:"In TQM, 'Total' means:",o:["Only top management is involved","Everyone associated with the company including customers and suppliers","Only production staff","Only management team"],c:1,t:"TQM"},
+    {q:"In TQM, 'Quality' means:",o:["Producing at lowest cost","Customer's requirements are met fully","High-end luxury products","Zero defects only"],c:1,t:"TQM"},
+    {q:"Which tools support the TQM process?",o:["Statistical Process Control (SPC), Six Sigma, Pareto Analysis, and Root Cause Analysis","Only Gantt charts","Only financial analysis","SWOT Analysis only"],c:0,t:"TQM"},
+    {q:"Statistical Process Control (SPC) uses:",o:["Statistical methods to monitor and control processes","Manual inspection only","Employee surveys","Customer feedback forms"],c:0,t:"TQM"},
+    {q:"An obstacle in achieving TQM is:",o:["Strong customer focus","Employee empowerment","Lack of top management support","Effective training programs"],c:2,t:"TQM"},
+    {q:"TQM has been widely used in:",o:["Manufacturing only","Manufacturing, education, government, and service industries","Service industries only","Government only"],c:1,t:"TQM"},
+    {q:"After effective implementation, TQM can provide:",o:["Short-term profits only","Competitive advantage, improved quality, and customer loyalty","Only cost savings","Only employee benefits"],c:1,t:"TQM"},
+    {q:"5S is a Japanese philosophy focusing on:",o:["Marketing strategies","Effective workplace organization and standardized work procedures","Financial planning","Employee recruitment"],c:1,t:"5S"},
+    {q:"The first 'S' in 5S stands for:",o:["Shine","Sustain","Sort (Seiri)","Standardize"],c:2,t:"5S"},
+    {q:"In 5S, 'Set in Order (Seiton)' focuses on:",o:["Eliminating unnecessary items","Efficient and effective storage methods","Regular cleaning and maintenance","Maintaining what has been accomplished"],c:1,t:"5S"},
+    {q:"'Shine (Seiso)' in 5S focuses on:",o:["Organizing tools","Clean work areas through regular cleaning and maintenance","Standardizing work practices","Sustaining improvements"],c:1,t:"5S"},
+    {q:"'Standardize (Seiketsu)' in 5S means:",o:["Only cleaning work areas","Making everything easy to maintain with consistent work practices","Sorting unnecessary items","Only using visual controls"],c:1,t:"5S"},
+    {q:"'Sustain (Shitsuke)' in 5S concentrates on:",o:["Regular cleaning","Eliminating waste","Maintaining what has been accomplished without declining to old ways","Setting up new tools"],c:2,t:"5S"},
+    {q:"The Red-Tagging method is used during which 5S step?",o:["Set in Order","Shine","Sort","Standardize"],c:2,t:"5S"},
+    {q:"Visual control is a method used during which 5S step?",o:["Sort","Set in Order","Shine","Sustain"],c:1,t:"5S"},
+    {q:"Which is NOT a benefit of implementing 5S?",o:["Increased morale","Positive impressions on customers","Increased waste","Improved efficiency"],c:2,t:"5S"},
+    {q:"Kanban is a Japanese word meaning:",o:["Continuous improvement","Signal or visible record","Quality management","Waste reduction"],c:1,t:"Kanban"},
+    {q:"In a Kanban system, a Kanban card represents:",o:["A detailed list of orders","A request for more raw materials","A work item and communicates its status","A work schedule for employees"],c:2,t:"Kanban"},
+    {q:"The primary purpose of the Kanban card system is:",o:["Track employee performance","Manage inventory and control the flow of materials","Improve employee scheduling","Track customer feedback"],c:1,t:"Kanban"},
+    {q:"A core principle behind the Kanban card system is the:",o:["Push system","Pull system","Batch production system","Mass production system"],c:1,t:"Kanban"},
+    {q:"In a Kanban pull system, materials are produced or ordered only when:",o:["There is excess supply","There is demand","The schedule dictates","Management approves"],c:1,t:"Kanban"},
+    {q:"Kanban cards move on a Kanban board from:",o:["Right to left","Top to bottom","Left to right","Bottom to top"],c:2,t:"Kanban"},
+    {q:"In software development, Kanban is used to:",o:["Manage raw material flow","Manage tasks, track progress, and visualize work in progress (WIP)","Handle customer orders","Track financial transactions"],c:1,t:"Kanban"},
+    {q:"TPM stands for:",o:["Total Production Management","Total Productive Maintenance","Technical Process Management","Total Process Monitoring"],c:1,t:"TPM"},
+    {q:"The key concept behind TPM is:",o:["Zero defects","Zero downtime","Zero inventory","Zero waste"],c:1,t:"TPM"},
+    {q:"Breakdown maintenance means:",o:["Preventive maintenance","Waiting until equipment fails and then repairing it","Predictive maintenance","Time-based maintenance"],c:1,t:"TPM"},
+    {q:"Preventive maintenance is:",o:["Maintenance only after breakdown","Daily maintenance designed to retain healthy equipment condition and prevent failure","Design of new equipment","Predictive maintenance"],c:1,t:"TPM"},
+    {q:"TBM in TPM stands for:",o:["Technical Based Maintenance","Time-Based Maintenance","Total Based Maintenance","Tool Based Management"],c:1,t:"TPM"},
+    {q:"Predictive maintenance is:",o:["Maintenance after breakdown","Random maintenance schedule","Condition-based maintenance predicting service life of important parts","Maintenance prevention"],c:2,t:"TPM"},
+    {q:"Corrective maintenance improves:",o:["Production quantity","Equipment and components so preventive maintenance can be carried out reliably","Employee skills","Customer satisfaction"],c:1,t:"TPM"},
+    {q:"Which is NOT a benefit of TPM?",o:["Avoid wastage in changing economic environment","Reduce cost","Increase defects intentionally","Send non-defective goods to customers"],c:2,t:"TPM"},
+    {q:"Lean manufacturing aims at the elimination of:",o:["Profits","Waste in every area of production","Employees","Customers"],c:1,t:"Lean Manufacturing"},
+    {q:"The term 'lean' is used because lean manufacturing uses:",o:["More labor and space","Less labor, space, capital investment, materials, and time","Only advanced technology","Only quality materials"],c:1,t:"Lean Manufacturing"},
+    {q:"Lean Manufacturing focuses on reducing the:",o:["Six wastes","Seven wastes","Five wastes","Eight wastes"],c:1,t:"Lean Manufacturing"},
+    {q:"Which of the following is one of the seven wastes in Lean Manufacturing?",o:["Quality","Innovation","Overproduction","Customer satisfaction"],c:2,t:"Lean Manufacturing"},
+    {q:"The 'Overproduction' waste in Lean Manufacturing refers to:",o:["Producing more than what is needed, leading to excess capacity","Time workers spend waiting for resources","Unnecessary movement of materials","Cost of maintaining excessive inventory"],c:0,t:"Lean Manufacturing"},
+    {q:"Which step of Lean Manufacturing involves mapping out the steps required to take a product from concept to delivery?",o:["Identify customer needs","Map the value stream","Create a continuous flow","Establish a pull system"],c:1,t:"Lean Manufacturing"},
+    {q:"ISO stands for:",o:["International Service Organization","International Standards Organization","International System Organization","International Organization for Standardization"],c:3,t:"ISO Standards"},
+    {q:"Which ISO standard focuses on quality management systems?",o:["ISO 14001","ISO 9001","ISO 45001","ISO 50001"],c:1,t:"ISO Standards"},
+    {q:"ISO 14001 focuses on:",o:["Quality management","Environmental management systems","Occupational health and safety","Energy management"],c:1,t:"ISO Standards"},
+    {q:"ISO 45001 focuses on:",o:["Quality management","Environmental management","Occupational health and safety","Energy management"],c:2,t:"ISO Standards"},
+    {q:"ISO 50001 focuses on:",o:["Quality management","Environmental management","Occupational health and safety","Energy management"],c:3,t:"ISO Standards"},
+    {q:"A direct benefit of implementing ISO standards is:",o:["Increased bureaucracy","Improved risk management and reduced operational costs","Limited product development","Decreased employee involvement"],c:1,t:"ISO Standards"},
+    {q:"The PDCA cycle stands for:",o:["Plan-Do-Check-Act","Plan-Do-Check-Assess","Prepare-Differ-Correct-Act","Plan-Do-Cite-Advice"],c:0,t:"ISO Standards"},
+    {q:"ISO certification helps to improve within an organization:",o:["Marketing and production strategies only","Organizational hierarchy only","Financial investments only","Efficiency, quality, and customer satisfaction"],c:3,t:"ISO Standards"},
+    {q:"Which is NOT a quality standard?",o:["ISO 9001","ISO 14001","Six Sigma","PERT/CPM"],c:3,t:"ISO Standards"},
+    {q:"OSHA's General Industry Standard includes:",o:["Excavation only","Workplace safety","Risk from shipboard operations only","Tractor safety only"],c:1,t:"ISO Standards"},
+    {q:"ERP stands for:",o:["Enterprise Resource Planning","Employee Resource Program","Environmental Resource Planning","Efficient Resource Processing"],c:0,t:"ERP"},
+    {q:"ERP system uses which type of platform?",o:["Decentralized","Autocratic","Centralized","Democratic"],c:2,t:"ERP"},
+    {q:"The primary goal of ERP systems is to:",o:["Increase profits by reducing salaries","Increase productivity and provide real-time data","Manage employee personal information only","Reduce need for communication"],c:1,t:"ERP"},
+    {q:"Which is NOT a benefit of implementing an ERP system?",o:["Increased efficiency in business processes","Improved productivity across departments","Lack of real-time information","Better coordination between departments"],c:2,t:"ERP"},
+    {q:"Cloud-based ERP systems allow:",o:["Access only during business hours","Limited access to employees outside the office","Access from anywhere, at any time, on any device","Complex local installations required"],c:2,t:"ERP"},
+    {q:"The main advantage of cloud-based ERP systems is:",o:["Higher upfront costs","Limited accessibility","Scalability and lower upfront costs","Only accessible through PCs"],c:2,t:"ERP"},
+    {q:"Customer satisfaction can be measured using:",o:["Only sales figures","Customer Satisfaction Score (CSAT), Net Promoter Score (NPS), Customer Retention","Only complaint numbers","Only repeat purchase rates"],c:1,t:"Customer Satisfaction"},
+    {q:"NPS (Net Promoter Score) measures:",o:["Customer complaints","Customer loyalty by asking how likely they are to recommend the business","Product quality only","Employee satisfaction"],c:1,t:"Customer Satisfaction"},
+    {q:"Servicescape refers to:",o:["Online marketing strategy","The physical environment in which a service is delivered","Employee training programs","Customer relationship management system"],c:1,t:"Customer Satisfaction"},
+    {q:"Which is NOT a dimension of Servicescape?",o:["Ambience","Layout and function","Signs and symbols","Employee salaries"],c:3,t:"Customer Satisfaction"},
+    {q:"Self-Servicescape refers to:",o:["Physical environments with direct employee interaction","Physical environments where customers perform tasks themselves like ATMs or self-checkout","Online-only services","Employee-only areas"],c:1,t:"Customer Satisfaction"},
+    {q:"Which of the following is an example of Interpersonal Servicescape?",o:["ATM machine","Self-checkout station","Hotel, bank, or restaurant","Online shopping platform"],c:2,t:"Customer Satisfaction"},
+    {q:"Ambient Servicescape focuses on:",o:["Self-service processes","Creating an atmosphere that evokes a certain feeling or mood","Direct employee-customer interaction","Digital platforms only"],c:1,t:"Customer Satisfaction"},
+    {q:"Customer Satisfaction Score (CSAT) measures:",o:["How likely customers are to recommend the business","Customer satisfaction with a specific interaction or product","Number of customer complaints","Revenue from customers"],c:1,t:"Customer Satisfaction"},
+    {q:"High customer retention typically indicates:",o:["Low customer satisfaction","High customer dissatisfaction","High customer satisfaction","No correlation with satisfaction"],c:2,t:"Customer Satisfaction"},
+    {q:"Lean Manufacturing identifies which as one of the seven wastes?",o:["Employee skills","Waiting time","Customer satisfaction","Innovation"],c:1,t:"Lean Manufacturing"},
+    {q:"The 5S program results in improved:",o:["Profitability, efficiency, service, and safety","Only product quality","Only employee satisfaction","Only customer relations"],c:0,t:"5S"},
+    {q:"In Kaizen, 'Standardize Best Practices' means:",o:["Only following external standards","Ensuring improvements made are standardized and best practices followed across the organization","Ignoring employee suggestions","Only top management makes standards"],c:1,t:"Kaizen"},
+    {q:"Six Sigma reduces variation in processes and is known as a:",o:["Human relations approach","Business strategy for customer satisfaction and quality improvement","Financial planning tool","Marketing strategy"],c:1,t:"Six Sigma"},
+  ]
+},
+{
+  id:4,
+  title:"Unit 4: Marketing Practices",
+  desc:"Marketing management, Seven P's of marketing, needs/wants/demands, CRM, traditional and digital marketing, and event management.",
+  color:"#f97316",
+  questions:[
+    {q:"Marketing Management refers to the process of:",o:["Only selling products","Planning, organizing, implementing, and controlling marketing activities to achieve organizational goals","Only advertising products","Only researching markets"],c:1,t:"Marketing Management"},
+    {q:"Which significance of marketing management states that businesses understand and cater to customer needs?",o:["Strategic Planning","Market Differentiation","Customer-Centric Approach","Brand Building"],c:2,t:"Marketing Management"},
+    {q:"ROI in marketing management means:",o:["Return on Investment","Rate of Interest","Refer on Interest","Range of Internet"],c:0,t:"Marketing Management"},
+    {q:"Marketing management drives:",o:["Only long-term goals","Short-term results and long-term growth","Only short-term results","Neither short nor long-term goals"],c:1,t:"Marketing Management"},
+    {q:"Market Differentiation in marketing management helps businesses:",o:["Copy competitors' products","Create a competitive advantage through differentiated products and services","Reduce prices to the lowest level","Eliminate all competition"],c:1,t:"Marketing Management"},
+    {q:"Brand Building through marketing management leads to:",o:["Decreased market share","Better customer loyalty and increased market share","Reduced brand recognition","Short-term profits only"],c:1,t:"Marketing Management"},
+    {q:"The original Four P's of Marketing were introduced by:",o:["Philip Kotler","Peter Drucker","Jerome McCarthy","F.W. Taylor"],c:2,t:"7 P's of Marketing"},
+    {q:"The Seven P's of Marketing are an expansion of the original Four P's, particularly for:",o:["Manufacturing industries","Service-based industries","Agricultural sectors","Government organizations"],c:1,t:"7 P's of Marketing"},
+    {q:"The 'Product' element in marketing refers to:",o:["Price of the product","Goods or services offered including design, features, quality, brand, and warranty","Place of distribution","Promotional activities"],c:1,t:"7 P's of Marketing"},
+    {q:"The 'Price' element in marketing refers to:",o:["The cost of raw materials","The amount a customer pays for a product or service","The salary of employees","The advertising budget"],c:1,t:"7 P's of Marketing"},
+    {q:"Psychological pricing is a strategy under which P of marketing?",o:["Product","Price","Place","Promotion"],c:1,t:"7 P's of Marketing"},
+    {q:"'Place' in the Seven P's of Marketing refers to:",o:["The geographical location of company headquarters","The distribution channels used to deliver the product to consumers","The online presence of a business","The price strategy adopted"],c:1,t:"7 P's of Marketing"},
+    {q:"'Promotion' in marketing includes:",o:["Only television advertising","Advertising, sales promotions, public relations, personal selling, and digital marketing","Only social media marketing","Only direct mail"],c:1,t:"7 P's of Marketing"},
+    {q:"The 'People' element in the Seven P's refers to:",o:["Only customers","Only employees","Everyone involved from employees to customers","Only management"],c:2,t:"7 P's of Marketing"},
+    {q:"In service marketing, the 'People' element is vital because:",o:["People determine product quality","Interaction between employees and customers affects perceptions and experiences","People set the pricing strategy","People handle distribution only"],c:1,t:"7 P's of Marketing"},
+    {q:"The 'Process' element in marketing refers to:",o:["Manufacturing processes only","Procedures, mechanisms, and flow of activities through which the product or service is provided","Administrative processes only","Customer service processes only"],c:1,t:"7 P's of Marketing"},
+    {q:"'Physical Evidence' in marketing includes:",o:["Only the product itself","Tangible or visible aspects like packaging, store design, branding, website design","Only financial evidence","Only employee uniforms"],c:1,t:"7 P's of Marketing"},
+    {q:"Physical Evidence helps customers form perceptions about:",o:["Employee capabilities","Quality and reliability of the product or service","Supply chain efficiency","Financial performance"],c:1,t:"7 P's of Marketing"},
+    {q:"In marketing, a 'Need' is:",o:["A strong desire for a specific product","Something essential for survival or well-being","A luxury that enhances lifestyle","A product that satisfies a craving"],c:1,t:"Needs, Wants, Demands"},
+    {q:"Food and water are examples of:",o:["Wants","Demands","Needs","Desires"],c:2,t:"Needs, Wants, Demands"},
+    {q:"A 'Want' in marketing is:",o:["Something essential for survival","Something you desire beyond basic needs, shaped by culture and personal preference","Something you can afford to buy","A government-regulated requirement"],c:1,t:"Needs, Wants, Demands"},
+    {q:"Wanting pizza or sushi when you are hungry is an example of:",o:["Customer Need","Customer Want","Customer Demand","Customer Satisfaction"],c:1,t:"Needs, Wants, Demands"},
+    {q:"'Demand' in marketing occurs when:",o:["People want a product","People want a product AND can afford to buy it","A product is available","A company decides to sell"],c:1,t:"Needs, Wants, Demands"},
+    {q:"Wanting a luxury watch but only purchasing it if you can afford it is an example of:",o:["Need","Want","Demand","Aspiration"],c:2,t:"Needs, Wants, Demands"},
+    {q:"The marketing formula NEED + WANT equals:",o:["Demand","Desire","Purchase","Satisfaction"],c:1,t:"Needs, Wants, Demands"},
+    {q:"A person wanting a specific type of food like pizza or burger is an example of:",o:["Customer Need","Customer Want","Customer Demand","Customer Perfection"],c:1,t:"Needs, Wants, Demands"},
+    {q:"Which refers to the willingness AND ability of consumers to purchase a specific product at a given price?",o:["Customer Need","Customer Want","Customer Demand","Customer Aspiration"],c:2,t:"Needs, Wants, Demands"},
+    {q:"CRM stands for:",o:["Customer Range Manufacturing","Customer Rate Monitoring","Customer Relationship Management","Customer Revenue Management"],c:2,t:"CRM"},
+    {q:"The goal of CRM is to:",o:["Increase production efficiency only","Improve customer service, satisfaction, build strong relationships, and drive business growth","Reduce marketing costs only","Increase employee productivity only"],c:1,t:"CRM"},
+    {q:"Domino's Pizza is cited as an example of CRM because it:",o:["Produces cheapest pizza","Manages customer interactions, saves past orders, provides personalized discounts","Only sells online","Only focuses on delivery speed"],c:1,t:"CRM"},
+    {q:"The first step in the CRM process is:",o:["Customer Acquisition","Customer Engagement","Customer Identification","Customer Retention"],c:2,t:"CRM"},
+    {q:"Customer Acquisition in CRM involves:",o:["Retaining existing customers only","Attracting new customers through marketing campaigns, ads, promotions","Collecting customer complaints","Managing customer databases only"],c:1,t:"CRM"},
+    {q:"Customer Retention in CRM ensures:",o:["Acquiring new customers only","High satisfaction through loyalty programs and excellent support","Only financial transactions","Only product quality improvement"],c:1,t:"CRM"},
+    {q:"CRM helps businesses identify opportunities for:",o:["Cost-cutting only","Cross-selling, up-selling, and nurturing leads","Reducing product range","Eliminating customer service"],c:1,t:"CRM"},
+    {q:"Customer Loyalty & Growth in CRM aims to turn happy customers into:",o:["Regular buyers only","Brand ambassadors who encourage word-of-mouth marketing","Online reviewers only","Product testers"],c:1,t:"CRM"},
+    {q:"Traditional Marketing primarily involves:",o:["Only digital channels","Offline methods like TV, radio, print, billboards, direct mail, and telemarketing","Only social media","Only email marketing"],c:1,t:"Traditional Marketing"},
+    {q:"Traditional marketing communication is typically:",o:["Two-way interactive communication","One-way communication from business to a broad audience","Personalized to each customer","Only digital communication"],c:1,t:"Traditional Marketing"},
+    {q:"Traditional marketing is often:",o:["Global in reach with precise targeting","Localized, relying on geographic locations and physical presence","Always cheaper than digital marketing","Easy to measure with precise metrics"],c:1,t:"Traditional Marketing"},
+    {q:"Amul's use of billboards with the Amul Girl and witty taglines is an example of:",o:["Digital marketing","Traditional marketing","Event marketing","Content marketing"],c:1,t:"Traditional Marketing"},
+    {q:"Amul uses radio ads in regional languages to target:",o:["Urban audiences only","International audiences","Rural and semi-urban audiences","Only English-speaking audiences"],c:2,t:"Traditional Marketing"},
+    {q:"Traditional marketing is effective for:",o:["Precise targeting of individuals","Building brand awareness on a mass scale","Real-time analytics","Interactive customer engagement"],c:1,t:"Traditional Marketing"},
+    {q:"Measuring the success of traditional marketing is:",o:["Very precise and easy","Often challenging and imprecise, relying on surveys or sales reports","Automated and real-time","Based on click-through rates"],c:1,t:"Traditional Marketing"},
+    {q:"Digital Marketing uses channels such as:",o:["TV, radio, billboards","Social media, search engines, email, websites, and mobile apps","Only newspapers","Only direct mail"],c:1,t:"Digital Marketing"},
+    {q:"SEO stands for:",o:["Search Engine Optimization","Social Engagement Operations","Sales Executive Operations","Strategic Email Outreach"],c:0,t:"Digital Marketing"},
+    {q:"Which Indian company is cited as a great example of digital marketing success?",o:["Amul","Zomato","Tata Group","Maruti Suzuki"],c:1,t:"Digital Marketing"},
+    {q:"Zomato's success in digital marketing includes:",o:["Only TV advertising","Social media marketing, SEO, influencer marketing, and personalization","Only billboard advertising","Only print media"],c:1,t:"Digital Marketing"},
+    {q:"A key benefit of digital marketing is:",o:["High cost","Imprecise targeting","Cost-effective and precise targeting","One-way communication"],c:2,t:"Digital Marketing"},
+    {q:"Digital marketing provides:",o:["Limited customer interaction","Real-Time Analytics with detailed insights into campaign effectiveness","No way to measure effectiveness","Only offline reach"],c:1,t:"Digital Marketing"},
+    {q:"Digital marketing is ideal for reaching:",o:["Older demographics only","Rural audiences without internet","A younger, more tech-savvy audience","Only local audiences"],c:2,t:"Digital Marketing"},
+    {q:"A combined approach using both traditional and digital marketing is often:",o:["Ineffective","The best strategy depending on business type and goals","Only suitable for large companies","Only suitable for small companies"],c:1,t:"Digital Marketing"},
+    {q:"Content marketing is:",o:["A type of traditional marketing","A type of digital marketing","Neither traditional nor digital","Only done through television"],c:1,t:"Digital Marketing"},
+    {q:"Event Management refers to:",o:["Only organizing corporate events","Planning, organizing, coordinating, and executing events of any size","Only managing crises","Only sports event management"],c:1,t:"Event Management"},
+    {q:"Which traditional Indian event is used as an example of event management in the textbook?",o:["Corporate meeting","Traditional Indian Wedding (Shaadi)","Music festival","Trade exhibition"],c:1,t:"Event Management"},
+    {q:"The first step in event management typically involves:",o:["Venue booking","Concept and objective definition","Sending invitations","Budget allocation"],c:1,t:"Event Management"},
+    {q:"Logistics in event management includes:",o:["Only marketing the event","Transportation, accommodation, catering, and equipment management","Only financial management","Only entertainment management"],c:1,t:"Event Management"},
+    {q:"Post-event evaluation in event management is important for:",o:["Future event planning and improvement","Only financial reporting","Only legal compliance","Only customer billing"],c:0,t:"Event Management"},
+    {q:"Crisis Management involves:",o:["Avoiding all risks","Identifying, assessing, and responding to potential crises to minimize their impact","Only financial crisis management","Only natural disaster response"],c:1,t:"Crisis Management"},
+    {q:"Which is a key step in crisis management?",o:["Ignoring the crisis","Crisis identification and risk assessment","Waiting for the crisis to resolve itself","Only informing employees after the crisis"],c:1,t:"Crisis Management"},
+    {q:"A crisis communication plan should be:",o:["Developed after the crisis occurs","Prepared in advance and ready to deploy quickly","Only for internal communication","Only for external stakeholders"],c:1,t:"Crisis Management"},
+    {q:"Customer engagement in CRM includes interacting via:",o:["Only physical meetings","Emails, social media, mobile apps, and customer service","Only letters","Only phone calls"],c:1,t:"CRM"},
+    {q:"The 'Profitability' significance of marketing management focuses on:",o:["Maximizing short-term profits","Optimizing marketing investments ensuring higher ROI","Reducing marketing costs to zero","Ignoring return on investment"],c:1,t:"Marketing Management"},
+    {q:"'Adaptation to Market Changes' in marketing management helps businesses:",o:["Remain rigid in strategies","Stay flexible and responsive to changes in market trends","Ignore competitor actions","Maintain only old customer base"],c:1,t:"Marketing Management"},
+    {q:"Which of the following is an example of digital marketing by Zomato?",o:["Billboards across India","Quirky social media notifications to increase food orders","Radio advertisements","Television commercials only"],c:1,t:"Digital Marketing"},
+    {q:"CRM analyzes customer data to uncover:",o:["Only sales numbers","Trends and preferences for targeted marketing","Employee performance data","Supplier information"],c:1,t:"CRM"},
+    {q:"Influencer marketing falls under which type of marketing?",o:["Traditional marketing","Digital marketing","Event marketing","Direct marketing"],c:1,t:"Digital Marketing"},
+    {q:"The benefit 'Precise Targeting' means digital marketing allows targeting based on:",o:["Only age groups","Demographics, interests, behaviors, and locations","Only geographic location","Only purchase history"],c:1,t:"Digital Marketing"},
+    {q:"Amul regularly places advertisements in leading newspapers. This is an example of:",o:["Digital marketing","Traditional marketing - print media","Event marketing","Content marketing"],c:1,t:"Traditional Marketing"},
+    {q:"Brand marketing focuses on:",o:["Only product features","Strengthening and building brand identity and reputation","Only pricing strategies","Only distribution channels"],c:1,t:"Marketing Management"},
+    {q:"Direct marketing targets:",o:["Mass audiences through TV","Specific consumers directly through mail, email, or telemarketing","Only social media users","Only retail store visitors"],c:1,t:"Traditional Marketing"},
+    {q:"The Efficient Operations benefit of CRM means:",o:["Increasing staff numbers","Automating tasks like data entry, follow-ups, streamlining business operations","Only storing customer data","Only sending promotional emails"],c:1,t:"CRM"},
+    {q:"Which type of marketing uses techniques like TV ads, radio ads, and billboards?",o:["Digital Marketing","Content Marketing","Traditional Marketing","Social Media Marketing"],c:2,t:"Traditional Marketing"},
+    {q:"Event marketing involves:",o:["Only product advertisements","Using events to promote brands and engage with customers","Only digital promotions","Only television commercials"],c:1,t:"Event Management"},
+    {q:"Strategic Planning as a significance of marketing management guides a business in:",o:["Only short-term decision making","Creating and executing long-term strategies leading to sustained growth","Only financial planning","Only human resource planning"],c:1,t:"Marketing Management"},
+    {q:"What does 'Engagement and Interaction' benefit of digital marketing mean?",o:["No customer contact","Facilitates immediate feedback and interaction with customers","Only broadcast communication","Only one-way messaging"],c:1,t:"Digital Marketing"},
+    {q:"Loyalty programs in CRM are used to:",o:["Attract new customers only","Maintain strong relationships through exclusive discounts and special deals for regular customers","Replace customer service","Only increase short-term sales"],c:1,t:"CRM"},
+    {q:"In the Seven P's, 'Physical Evidence' is particularly important in:",o:["Manufacturing industries","Service-based businesses where customers cannot evaluate service before purchase","Agricultural sectors","Wholesale trading"],c:1,t:"7 P's of Marketing"},
+    {q:"Bundling in pricing strategy falls under which P of marketing?",o:["Product","Price","Place","Promotion"],c:1,t:"7 P's of Marketing"},
+    {q:"Retail locations, online stores, and wholesalers are examples of:",o:["Product strategies","Pricing strategies","Place (distribution channels)","Promotional strategies"],c:2,t:"7 P's of Marketing"},
+    {q:"An efficient 'Process' in marketing ensures:",o:["Lower product quality","Consistency, quality, and a positive customer experience","Higher employee turnover","Reduced customer interaction"],c:1,t:"7 P's of Marketing"},
+    {q:"Which P of marketing involves public relations and personal selling?",o:["Product","Price","Place","Promotion"],c:3,t:"7 P's of Marketing"},
+    {q:"In a Shaadi (wedding) example of event management, the first step would be:",o:["Booking the caterer","Defining the concept and guest list","Selecting the DJ","Sending invitations"],c:1,t:"Event Management"},
+    {q:"The goal of making the product easily accessible to the target market is the objective of which P?",o:["Product","Price","Place","Promotion"],c:2,t:"7 P's of Marketing"},
+    {q:"Which approach to marketing works best depending on business type, goals, and target audience?",o:["Only traditional marketing","Only digital marketing","A combined approach of traditional and digital marketing","Only social media marketing"],c:2,t:"Digital Marketing"},
+    {q:"Better Customer Retention through CRM increases:",o:["Employee turnover","Likelihood of repeat business and long-term relationships","Marketing costs","Product defects"],c:1,t:"CRM"},
+    {q:"Stronger Customer Insights from CRM help businesses:",o:["Reduce product quality","Uncover trends and preferences for more targeted marketing","Increase customer complaints","Eliminate customer service"],c:1,t:"CRM"},
+    {q:"Ambience in Servicescape includes:",o:["Only furniture arrangement","Background elements like lighting, temperature, sound, and scent","Only signage and logos","Only product displays"],c:1,t:"Customer Satisfaction"},
+    {q:"Clear signage in a hospital directing patients to departments is an example of which Servicescape dimension?",o:["Ambience","Layout and function","Signs and symbols","Physical Evidence"],c:2,t:"Customer Satisfaction"},
+    {q:"A coffee shop designed to allow easy access to self-service counters demonstrates which Servicescape dimension?",o:["Ambience","Layout and function","Signs and symbols","Brand identity"],c:1,t:"Customer Satisfaction"},
+    {q:"Crisis management preparation includes:",o:["Only reactive responses after the crisis","Proactive identification and planning to minimize crisis impact","Ignoring potential risks","Only financial backup plans"],c:1,t:"Crisis Management"},
+    {q:"During a crisis, effective communication should be:",o:["Delayed until all facts are clear","Transparent, consistent, and timely","Only internal, not external","Only through social media"],c:1,t:"Crisis Management"},
+    {q:"A business that creates a separate digital platform for self-checkout is an example of:",o:["Interpersonal Servicescape","Self-Servicescape","Ambient Servicescape","Traditional Servicescape"],c:1,t:"Customer Satisfaction"},
+    {q:"A spa or theme park creating a mood-evoking atmosphere is an example of:",o:["Self-Servicescape","Interpersonal Servicescape","Ambient Servicescape","Digital Servicescape"],c:2,t:"Customer Satisfaction"},
+    {q:"The CRM process of 'Customer Identification' uses:",o:["Only sales data","Surveys, website sign-ups, and social media to collect customer data","Only complaint records","Only transaction history"],c:1,t:"CRM"},
+    {q:"Sales promotions are a part of which P in the marketing mix?",o:["Product","Price","Place","Promotion"],c:3,t:"7 P's of Marketing"},
+    {q:"A product's warranty is part of which P in marketing?",o:["Product","Price","Place","Promotion"],c:0,t:"7 P's of Marketing"},
+    {q:"The goal of promotion in marketing is to:",o:["Reduce product cost","Communicate the benefits of the product and create awareness","Manage distribution channels","Handle customer complaints"],c:1,t:"7 P's of Marketing"},
+    {q:"Customer engagement through personalized recommendations in CRM is part of:",o:["Customer Identification","Customer Acquisition","Customer Engagement","Customer Retention"],c:2,t:"CRM"},
+    {q:"Premium pricing is a strategy where:",o:["Products are priced lower than competitors","Products are priced higher to signal luxury or quality","Products are priced at the market average","Products have no fixed price"],c:1,t:"7 P's of Marketing"},
+    {q:"Marketing management optimizes marketing investments to ensure:",o:["No return on investment","Higher return on investment and long-term profitability","Short-term profits only","Reduced investment in marketing"],c:1,t:"Marketing Management"},
+    {q:"In event management, vendor coordination involves:",o:["Only customer relations","Managing suppliers, caterers, decorators, and other service providers","Only marketing the event","Only financial management"],c:1,t:"Event Management"},
+    {q:"Which of the following best describes 'Brand Building' in marketing management?",o:["Creating a single advertisement","Strengthening brand image and reputation leading to better customer loyalty","Reducing product prices","Only maintaining a social media presence"],c:1,t:"Marketing Management"},
+    {q:"Which P of marketing includes 'warranty' as a component?",o:["Price","Place","Product","Promotion"],c:2,t:"7 P's of Marketing"},
+  ]
+},
+{
+  id:5,
+  title:"Unit 5: Supply Chain & Human Resource Management",
+  desc:"Supply chain management, logistics, IT in SCM, human resource management, recruitment, selection, training, Chalk Circle, and supervisor qualities.",
+  color:"#f43f5e",
+  questions:[
+    {q:"Supply Chain Management (SCM) involves coordinating and monitoring the entire flow of goods, services, and information from:",o:["Factory to retailer only","Source of raw material to final delivery to the end user","Retailer to customer only","Supplier to factory only"],c:1,t:"Supply Chain Management"},
+    {q:"The quote 'Supply Chain is a science and logistics is an art' is attributed to:",o:["Peter Drucker","Tim Cook","Fabry","F.W. Taylor"],c:2,t:"Supply Chain Management"},
+    {q:"SCM ensures that the right product is delivered to the right location at:",o:["The highest cost","The right time and at the right cost","The most convenient time","The lowest quality"],c:1,t:"Supply Chain Management"},
+    {q:"For engineers, a career in supply chain management combines:",o:["Only management skills","Technical skills with problem-solving to improve efficiency in production, logistics and distribution","Only logistics skills","Only financial skills"],c:1,t:"Supply Chain Management"},
+    {q:"Engineers in supply chain management use technologies like:",o:["Only traditional tools","AI, IoT, data analysis, and automation","Only manual processes","Only physical inventory management"],c:1,t:"Supply Chain Management"},
+    {q:"The goal of SCM according to Peter Drucker is to:",o:["Maximize profits at all costs","Meet customer demands in the most efficient way possible","Eliminate all supply chain costs","Only manage supplier relationships"],c:1,t:"Supply Chain Management"},
+    {q:"Which is NOT a component of Supply Chain Management?",o:["Sourcing and Procurement","Production","Transportation","Marketing Strategy"],c:3,t:"SCM Components"},
+    {q:"Sourcing and Procurement involves:",o:["Only manufacturing products","Selecting suppliers providing the best combination of cost, quality, and reliability","Only distributing products","Only transportation planning"],c:1,t:"SCM Components"},
+    {q:"The 'Production' component of SCM converts:",o:["Finished goods into raw materials","Raw materials into finished goods through manufacturing processes","Customer orders into financial reports","Inventory into sales"],c:1,t:"SCM Components"},
+    {q:"Warehousing & Inventory Management ensures:",o:["Maximum inventory at all times","Minimal inventory regardless of demand","Proper storage, easy access, inventory tracking, and minimal damage","Only storing finished goods"],c:2,t:"SCM Components"},
+    {q:"Transportation in SCM ensures goods move efficiently from:",o:["Only factories to warehouses","Suppliers to warehouses, retailers, or consumers","Only retailers to consumers","Only between factories"],c:1,t:"SCM Components"},
+    {q:"Route optimization in transportation helps:",o:["Increase delays","Reduce delays and enhance customer satisfaction","Increase transportation costs","Reduce product quality"],c:1,t:"SCM Components"},
+    {q:"The final step in SCM is:",o:["Production","Warehousing","Transportation","Distribution"],c:3,t:"SCM Components"},
+    {q:"Distribution delivers products to customers through:",o:["Only retail stores","Retail stores, e-commerce platforms, or direct distribution","Only e-commerce platforms","Only direct distribution"],c:1,t:"SCM Components"},
+    {q:"Preventing stock shortages or overstocking is the aim of:",o:["Transportation management","Warehousing & Inventory Management","Sourcing and Procurement","Distribution"],c:1,t:"SCM Components"},
+    {q:"IT in supply chain management enables:",o:["Manual processing only","Seamless communication, data integration, and real-time monitoring","Only financial transactions","Only supplier management"],c:1,t:"IT in SCM"},
+    {q:"One key role of IT in SCM is automation, which helps:",o:["Increase errors and manual work","Reduce errors, avoid delays, and reduce manual work","Slow down processes","Increase operational costs"],c:1,t:"IT in SCM"},
+    {q:"Demand forecasting software helps businesses:",o:["Reduce product variety","Predict customer needs and optimize inventory levels","Eliminate supply chain partners","Only manage finances"],c:1,t:"IT in SCM"},
+    {q:"Real-time tracking and visibility in SCM are made possible through:",o:["Traditional phone calls","GPS tracking and IoT devices","Manual inspection only","Paper-based records"],c:1,t:"IT in SCM"},
+    {q:"Order Management Systems (OMS) improve customer satisfaction by:",o:["Reducing order quantities","Providing timely updates and transparent tracking information","Slowing delivery times","Hiding delivery status"],c:1,t:"IT in SCM"},
+    {q:"SAP and Oracle software integrate functions such as:",o:["Only HR management","Procurement, inventory, and order processing in one place","Only financial management","Only customer relations"],c:1,t:"IT in SCM"},
+    {q:"Amazon uses IT in its supply chain to:",o:["Only manage warehouses manually","Predict customer needs, use robots, track orders in real-time, and optimize delivery routes","Only handle customer complaints","Only manage employee schedules"],c:1,t:"IT in SCM"},
+    {q:"Amazon Prime offers customers:",o:["Only discounts on products","Same-day or next-day delivery enabled by efficient technology use","Only exclusive products","Only streaming services"],c:1,t:"IT in SCM"},
+    {q:"Predictive analytics and AI in SCM help:",o:["Create unnecessary complexity","Forecast demand, optimize routes, and anticipate supply chain disruptions","Only manage employee performance","Only handle customer feedback"],c:1,t:"IT in SCM"},
+    {q:"IT supports collaboration among supply chain partners through:",o:["Only face-to-face meetings","Integrated platforms and cloud-based systems","Only phone communication","Only email communication"],c:1,t:"IT in SCM"},
+    {q:"HRM stands for:",o:["Human Rights Management","Human Resource Management","Human Relations Method","Human Revenue Management"],c:1,t:"HRM"},
+    {q:"Human Resource Management involves the effective management of people to achieve:",o:["Maximum production only","Business goals through recruitment, training, and performance management","Minimum costs only","Maximum marketing reach"],c:1,t:"HRM"},
+    {q:"The quote 'Take care of your employees, and they will take care of your business' is attributed to:",o:["Narayana Murthy","Richard Branson","Steve Jobs","Jeff Bezos"],c:1,t:"HRM"},
+    {q:"Google's HR policies emphasize:",o:["Strict hierarchical control","Employee engagement, creativity, autonomy, and continuous learning","Maximum working hours","Minimal employee benefits"],c:1,t:"HRM"},
+    {q:"Which is NOT a scope area of Human Resource Management?",o:["Recruitment & Selection","Training & Development","Compensation & Benefits","Product Development"],c:3,t:"HRM"},
+    {q:"Compensation & Benefits in HRM includes:",o:["Only salary payments","Salary structures, bonuses, incentives, health insurance, and retirement plans","Only performance reviews","Only training programs"],c:1,t:"HRM"},
+    {q:"Performance Appraisal in HRM involves:",o:["Only hiring employees","Setting performance standards, monitoring progress, evaluating outcomes, and providing feedback","Only training employees","Only managing salaries"],c:1,t:"HRM"},
+    {q:"Which principle of HRM focuses on offering flexible work hours and wellness programs?",o:["Employee Development","Adherence to Legal Standards","Work-Life Balance to Improve Employee Morale","Recruitment & Selection"],c:2,t:"HRM"},
+    {q:"The principle of 'Adherence to Legal and Ethical Standards' in HRM ensures:",o:["Maximum profits","Fair treatment and protection of employees' rights through labor laws","Only financial compliance","Only safety compliance"],c:1,t:"HRM"},
+    {q:"Employee Development in HRM involves:",o:["Only on-the-job training","Offering training programs, workshops, and career advancement opportunities","Only financial incentives","Only performance monitoring"],c:1,t:"HRM"},
+    {q:"The quote 'The secret of my success is hiring the best people in the world' is attributed to:",o:["Richard Branson","Narayana Murthy","Steve Jobs","Peter Drucker"],c:2,t:"Recruitment and Selection"},
+    {q:"Recruitment is the process of:",o:["Selecting the best candidate from applications","Finding and attracting candidates, identifying vacancies, and screening applications","Only conducting interviews","Only background verification"],c:1,t:"Recruitment and Selection"},
+    {q:"The goal of recruitment is to:",o:["Hire the best fit candidate","Build a pool of suitable candidates for selection","Conduct psychometric tests","Make final hiring decisions"],c:1,t:"Recruitment and Selection"},
+    {q:"Selection is the process of:",o:["Finding and attracting candidates","Evaluating and choosing the most suitable candidate from the recruited pool","Advertising job positions","Identifying job vacancies"],c:1,t:"Recruitment and Selection"},
+    {q:"The goal of selection is to:",o:["Increase the number of applicants","Hire the best-fit candidate by eliminating unsuitable ones","Only advertise positions","Only conduct background checks"],c:1,t:"Recruitment and Selection"},
+    {q:"Job Postings as a recruitment tool involves:",o:["Conducting interviews only","Advertising job vacancies on company websites, job boards, and career portals","Only internal promotion","Only campus recruitment"],c:1,t:"Recruitment and Selection"},
+    {q:"Recruitment Agencies are:",o:["Internal HR teams","Third-party firms that help organizations find qualified candidates","Government employment offices only","Industry associations"],c:1,t:"Recruitment and Selection"},
+    {q:"Social media platforms like LinkedIn and Facebook are used in recruitment to:",o:["Advertise products only","Reach potential candidates with low cost","Only post job openings","Replace all traditional recruitment"],c:1,t:"Recruitment and Selection"},
+    {q:"Psychometric Tests are standardized assessments to evaluate candidates':",o:["Physical fitness","Cognitive abilities, personality traits, and behavioral tendencies","Technical skills only","Communication skills only"],c:1,t:"Recruitment and Selection"},
+    {q:"Interviews can be conducted:",o:["Only in person","In person, virtually, or via phone using structured or unstructured formats","Only via phone","Only through video calls"],c:1,t:"Recruitment and Selection"},
+    {q:"Training in HRM refers to the process of:",o:["Only recruiting employees","Enhancing employees' knowledge, skills, and abilities to improve performance","Only managing performance appraisals","Only administering compensation"],c:1,t:"Training"},
+    {q:"The quote 'An investment in knowledge pays the best interest' is attributed to:",o:["Richard Branson","Steve Jobs","Benjamin Franklin","Peter Drucker"],c:2,t:"Training"},
+    {q:"On-the-Job Training helps employees acquire practical skills through:",o:["Classroom sessions only","Performing tasks under the guidance of experienced supervisors","Online courses only","Seminars and workshops only"],c:1,t:"Training"},
+    {q:"Off-the-Job Training is conducted:",o:["At the employee's workstation","Away from the regular work environment through workshops and seminars","Only through online platforms","Only through job shadowing"],c:1,t:"Training"},
+    {q:"Orientation Training introduces new employees to:",o:["Advanced technical skills only","Company policies, culture, roles, and organizational values","Only their specific job tasks","Only compliance requirements"],c:1,t:"Training"},
+    {q:"Technical Skills Training enhances:",o:["Only soft skills","Job-specific abilities like software proficiency or machinery operation","Only leadership skills","Only communication skills"],c:1,t:"Training"},
+    {q:"Soft Skills Training focuses on:",o:["Technical machinery operation","Interpersonal abilities including communication, leadership, teamwork, and emotional intelligence","Only software training","Only compliance training"],c:1,t:"Training"},
+    {q:"Compliance Training educates employees on:",o:["Only technical skills","Legal regulations, workplace safety, and company policies","Only soft skills","Only product knowledge"],c:1,t:"Training"},
+    {q:"Product/Service Training educates employees about:",o:["Company financial performance","Features, benefits, and usage of the company's products or services","Only competitor products","Only manufacturing processes"],c:1,t:"Training"},
+    {q:"Leadership and Management Training prepares employees for:",o:["Only technical roles","Managerial roles by developing leadership skills, decision-making, and strategic thinking","Only administrative tasks","Only customer service roles"],c:1,t:"Training"},
+    {q:"Training contributes to employee satisfaction and morale because:",o:["It increases their salaries automatically","Workers feel more competent and valued when given growth opportunities","It reduces their workload","It guarantees promotions"],c:1,t:"Training"},
+    {q:"Training supports the adoption of new technologies by:",o:["Making technology optional","Keeping the workforce updated on the latest developments","Reducing the need for technology","Replacing all existing employees"],c:1,t:"Training"},
+    {q:"Training helps build a competitive advantage by:",o:["Reducing product quality","Fostering a skilled and knowledgeable workforce","Increasing turnover","Reducing innovation"],c:1,t:"Training"},
+    {q:"The 'Chalk Circle' concept is attributed to:",o:["F.W. Taylor","Henri Fayol","Taiichi Ohno","Peter Drucker"],c:2,t:"Chalk Circle"},
+    {q:"Taiichi Ohno was a key figure in:",o:["Scientific Management","Toyota Production System (TPS)","Six Sigma","Total Quality Management"],c:1,t:"Chalk Circle"},
+    {q:"The Chalk Circle is indirectly connected to the concept of 'Genchi Genbutsu' which means:",o:["Work from home","Go and see for yourself","Delegate and trust","Plan and execute"],c:1,t:"Chalk Circle"},
+    {q:"The Chalk Circle is a teaching technique where someone stands in a circle and:",o:["Gives orders to workers","Observes a process to understand it and identify areas for improvement","Conducts interviews","Makes financial decisions"],c:1,t:"Chalk Circle"},
+    {q:"The philosophy of 'Genchi Genbutsu' emphasizes:",o:["Making decisions from the office","Going to the source to thoroughly understand the situation before making decisions","Delegating all observations to subordinates","Using only data reports"],c:1,t:"Chalk Circle"},
+    {q:"The Chalk Circle symbolizes a commitment to:",o:["Understanding reality rather than relying on reports or secondhand information","Management control only","Financial planning","Employee evaluation"],c:0,t:"Chalk Circle"},
+    {q:"The importance of the Chalk Circle practice is that it encourages:",o:["Remote decision-making","First-hand observation, learning, and problem-solving","Only report-based analysis","Only theoretical knowledge"],c:1,t:"Chalk Circle"},
+    {q:"A successful supervisor must possess qualities including:",o:["Only technical knowledge","Leadership, communication, problem-solving, and interpersonal skills","Only administrative skills","Only financial knowledge"],c:1,t:"Supervisor Qualities"},
+    {q:"A supervisor's role in representing workers' grievances involves:",o:["Ignoring employee complaints","Listening to workers' issues and reporting them to middle management","Making decisions unilaterally","Only financial reporting"],c:1,t:"Supervisor Qualities"},
+    {q:"Good communication skills in a supervisor help:",o:["Create confusion among workers","Ensure clear instructions and effective feedback between management and workers","Reduce team productivity","Increase workplace conflicts"],c:1,t:"Supervisor Qualities"},
+    {q:"A successful supervisor should motivate employees by:",o:["Only giving orders","Welcoming suggestions, rewarding good ideas, and making employees feel valued","Ignoring employee concerns","Only tracking performance"],c:1,t:"Supervisor Qualities"},
+    {q:"Problem-solving ability in a supervisor means:",o:["Avoiding all workplace problems","Identifying and resolving issues effectively to maintain productivity","Delegating all problems to management","Ignoring recurring problems"],c:1,t:"Supervisor Qualities"},
+    {q:"Logistics is described as 'an art' while supply chain is described as 'a science' because:",o:["Logistics requires creativity while SCM is systematic","Both are equally scientific","SCM requires creativity while logistics is systematic","Both require only practical skills"],c:0,t:"Supply Chain Management"},
+    {q:"Logistics deals with:",o:["Only marketing products","Planning, implementing, and controlling the efficient movement and storage of goods","Only manufacturing products","Only selling products"],c:1,t:"Supply Chain Management"},
+    {q:"Effective logistics enhances operational efficiency by:",o:["Increasing transportation costs","Minimizing disruptions and supporting seamless supply chain operations","Increasing inventory levels","Reducing customer satisfaction"],c:1,t:"Supply Chain Management"},
+    {q:"Well-planned sourcing strategy minimizes risks and ensures:",o:["Maximum supplier dependency","Competitive advantage through cost-effective and high-quality products","Maximum inventory levels","Minimum supplier relationships"],c:1,t:"SCM Components"},
+    {q:"Effective production planning ensures:",o:["Maximum waste and delay","Efficiency, reduced waste, and meeting demand without excessive costs","Only maximum output","Only minimal costs"],c:1,t:"SCM Components"},
+    {q:"Lean manufacturing, automation, and quality control are used to optimize which SCM component?",o:["Transportation","Distribution","Production","Procurement"],c:2,t:"SCM Components"},
+    {q:"Inventory management involves:",o:["Only storing goods","Monitoring and controlling stock levels to ensure optimal supply without overstocking","Only ordering goods","Only tracking shipments"],c:1,t:"SCM Components"},
+    {q:"Transportation modes in SCM include:",o:["Only road transport","Road, rail, air, and sea","Only air transport","Only sea transport"],c:1,t:"SCM Components"},
+    {q:"Effective distribution strategies enhance:",o:["Only production efficiency","Product availability, customer experience, and sales growth","Only transportation efficiency","Only warehouse management"],c:1,t:"SCM Components"},
+    {q:"Which industry offers diverse career opportunities for engineers in supply chain management?",o:["Only manufacturing","Manufacturing, logistics, and retail","Only logistics","Only retail"],c:1,t:"Supply Chain Management"},
+    {q:"Good HRM practices enhance satisfaction among employees which:",o:["Discourages loyalty to the organization","Encourages loyalty to the organization","Only improves production","Only reduces turnover"],c:1,t:"HRM"},
+    {q:"HRM ensures not only the rights but also the:",o:["Maximum productivity of employees","Overall well-being of employees","Only financial benefits","Only legal compliance"],c:1,t:"HRM"},
+    {q:"Which scope of HRM involves identifying the need for new employees and attracting candidates?",o:["Training & Development","Compensation & Benefits","Recruitment & Selection","Performance Appraisal"],c:2,t:"HRM"},
+    {q:"Training and development help employees develop skills to meet:",o:["Only past job requirements","Current and future job requirements","Only competitive requirements","Only customer requirements"],c:1,t:"Training"},
+    {q:"Reducing employee turnover is a benefit of:",o:["Strict management control","Effective training and development programs","Reduced employee benefits","Maximum working hours"],c:1,t:"Training"},
+    {q:"The Chalk Circle forces people to focus intently on the process to notice:",o:["Only obvious problems","Details they might otherwise overlook","Only financial data","Only employee performance"],c:1,t:"Chalk Circle"},
+    {q:"Taiichi Ohno's Chalk Circle is used to teach:",o:["Only financial managers","Technicians, particularly managers, to observe and understand processes in detail","Only HR managers","Only production workers"],c:1,t:"Chalk Circle"},
+    {q:"The key difference between recruitment and selection is:",o:["They are the same process","Recruitment generates applications; selection chooses the right candidate","Selection generates applications; recruitment chooses the right candidate","Both involve only interviews"],c:1,t:"Recruitment and Selection"},
+    {q:"Background checks are conducted during which HR process?",o:["Recruitment only","Training only","Selection process","Performance appraisal only"],c:2,t:"Recruitment and Selection"},
+    {q:"Leadership training develops which skills in employees?",o:["Only technical skills","Leadership skills, decision-making abilities, and strategic thinking","Only soft skills","Only compliance skills"],c:1,t:"Training"},
+    {q:"Compliance Training promotes:",o:["Only productivity","A safe, ethical, and respectful work environment","Only technical knowledge","Only financial awareness"],c:1,t:"Training"},
+    {q:"Which type of training introduces new employees to company culture and values?",o:["Technical Skills Training","Soft Skills Training","Orientation Training","Leadership Training"],c:2,t:"Training"},
+    {q:"Emotional intelligence is developed through:",o:["Technical Skills Training","Compliance Training","Soft Skills Training","Product Training"],c:2,t:"Training"},
+    {q:"A supervisor's responsibility of 'Preparation of Plan for Activities' involves:",o:["Strategic planning for the company","Planning daily tasks, assigning work, and guiding subordinates","Only financial planning","Only long-term planning"],c:1,t:"Supervisor Qualities"},
+    {q:"Cloud computing used by Amazon helps in:",o:["Increasing delivery delays","Reducing delays, saving costs, and ensuring orders arrive on time","Increasing warehouse costs","Reducing customer orders"],c:1,t:"IT in SCM"},
+    {q:"Amazon uses robots in its supply chain to:",o:["Replace customer service","Pack and ship orders quickly","Only track inventory","Only manage suppliers"],c:1,t:"IT in SCM"},
+    {q:"Amazon's smart computers predict what customers will buy to:",o:["Reduce product variety","Keep the right products in warehouses","Increase product prices","Reduce delivery routes"],c:1,t:"IT in SCM"},
+    {q:"Flexible work arrangements offered by employers support which HRM principle?",o:["Employee Development","Work-Life Balance","Legal Standards","Performance Appraisal"],c:1,t:"HRM"},
+    {q:"Training that focuses on improving employee relationships and resolving conflicts is:",o:["Technical Skills Training","Soft Skills Training","Compliance Training","Leadership Training"],c:1,t:"Training"},
+    {q:"SCM helps businesses deliver products on time which ultimately leads to:",o:["Increased production costs","Revenue growth through customer satisfaction","Reduced product quality","Increased supplier dependency"],c:1,t:"Supply Chain Management"},
+    {q:"The significance of HRM is that it plays a crucial role in developing a strong:",o:["Product portfolio","Organizational culture and enhancing employee productivity","Marketing strategy","Financial plan"],c:1,t:"HRM"},
+    {q:"Which tool helps organizations monitor the movement of goods throughout the supply chain promptly?",o:["Manual inspection","GPS tracking or IoT devices for real-time tracking","Only telephone communication","Only paper records"],c:1,t:"IT in SCM"},
+  ]
+}
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let curUnit=null, questions=[], curIdx=0, answers=[], answered=false;
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function $(id){return document.getElementById(id);}
+
+// ─── BUILD HOME ───────────────────────────────────────────────────────────────
+const colors=['#3b82f6','#10b981','#8b5cf6','#f97316','#f43f5e'];
+const ul=document.getElementById('unit-list');
+UNITS.forEach((u,i)=>{
+  const card=document.createElement('button');
+  card.className='unit-card';
+  card.onclick=()=>startUnit(u);
+  card.innerHTML=`<div class="unit-num" style="background:linear-gradient(135deg,${colors[i]},${colors[i]}cc)">${u.id}</div><div class="unit-body"><h3>${u.title}</h3><p>${u.desc}</p></div><div class="unit-count"><div class="num">${u.questions.length}</div><div class="lbl">Questions</div></div><div class="unit-arrow">›</div>`;
+  ul.appendChild(card);
+});
+
+// ─── QUIZ ─────────────────────────────────────────────────────────────────────
+function startUnit(u){curUnit=u;questions=shuffle(u.questions);curIdx=0;answers=new Array(questions.length).fill(null);answered=false;show('quiz');renderQuestion();}
+
+function renderQuestion(){
+  const q=questions[curIdx];
+  answered=answers[curIdx]!==null;
+  $('progress-label').textContent=curUnit.title.split(':')[0];
+  $('progress-fraction').textContent=`${curIdx+1} / ${questions.length}`;
+  $('progress-fill').style.width=((curIdx+(answered?1:0))/questions.length*100)+'%';
+  $('progress-fill').style.background=curUnit.color;
+  $('live-score').textContent='✓ '+answers.filter((a,i)=>a===questions[i].c).length;
+  const badge=$('topic-badge');badge.textContent=q.t;badge.style.background=curUnit.color;
+  $('q-meta').textContent=`Question ${curIdx+1} of ${questions.length}`;
+  $('q-text').textContent=q.q;
+  const opts=$('options-container');opts.innerHTML='';
+  const L=['A','B','C','D'];
+  q.o.forEach((opt,oi)=>{
+    const btn=document.createElement('button');btn.className='opt-btn';btn.disabled=answered;
+    let cls='',icon='';
+    if(answered){const sel=answers[curIdx];if(oi===sel&&sel===q.c){cls='correct';icon='✓';}else if(oi===sel&&sel!==q.c){cls='wrong';icon='✗';}else if(oi===q.c){cls='reveal';icon='✓';}else cls='dimmed';}
+    if(cls)btn.classList.add(cls);
+    btn.innerHTML=`<span class="opt-letter">${L[oi]}</span><span class="opt-text">${opt}</span>${icon?`<span class="opt-icon">${icon}</span>`:''}`;
+    btn.onclick=()=>selectAnswer(oi);opts.appendChild(btn);
+  });
+  const fb=$('feedback');
+  if(answered){const sel=answers[curIdx];const ok=sel===q.c;fb.style.display='flex';fb.className='feedback-box '+(ok?'ok':'bad');fb.innerHTML=ok?`<span>✓</span><span>Correct! Well done.</span>`:`<span>✗</span><span>Incorrect. The correct answer is <strong>${L[q.c]}. ${q.o[q.c]}</strong></span>`;}
+  else{fb.style.display='none';}
+  $('prev-btn').disabled=curIdx===0;
+  $('hint-text').style.display=answered?'none':'block';
+  const nb=$('next-btn');
+  if(answered){nb.style.display='flex';nb.style.background=curUnit.color;nb.textContent=curIdx===questions.length-1?'🏆 View Results':'Next ›';}
+  else nb.style.display='none';
+}
+
+function selectAnswer(oi){if(answered)return;answers[curIdx]=oi;answered=true;renderQuestion();}
+function nextQ(){if(!answered)return;if(curIdx===questions.length-1){showResults();return;}curIdx++;renderQuestion();}
+function prevQ(){if(curIdx===0)return;curIdx--;renderQuestion();}
+function goHome(){show('home');}
+function restartQuiz(){startUnit(curUnit);}
+
+// ─── RESULTS ─────────────────────────────────────────────────────────────────
+function showResults(){
+  const score=answers.filter((a,i)=>a===questions[i].c).length;
+  const total=questions.length;
+  const pct=Math.round(score/total*100);
+  const grade=pct>=80?{g:'Excellent! 🏆',e:'🏆'}:pct>=60?{g:'Good Job! 👍',e:'👍'}:pct>=40?{g:'Keep Practicing 📚',e:'📚'}:{g:'Needs Improvement 💪',e:'💪'};
+  $('res-emoji').textContent=grade.e;$('res-grade').textContent=grade.g;$('res-unit').textContent=curUnit.title;
+  $('res-score').textContent=score;$('res-total').textContent='/'+total;$('res-total2').textContent=total;
+  $('res-correct').textContent=score;$('res-wrong').textContent=total-score;$('res-pct').textContent=pct+'% Score';
+  $('res-bar').style.background=pct>=60?'#22c55e':pct>=40?'#eab308':'#ef4444';
+  $('restart-btn').style.background=curUnit.color;
+  show('results');
+  setTimeout(()=>{$('res-bar').style.width=pct+'%';},100);
+  const L=['A','B','C','D'];
+  const rl=$('review-list');rl.innerHTML='';
+  questions.forEach((q,i)=>{
+    const sel=answers[i];const ok=sel===q.c;const un=sel===null;
+    const item=document.createElement('div');item.className='review-item';
+    item.innerHTML=`<div class="rev-icon">${un?'⚪':ok?'✅':'❌'}</div><div class="rev-body"><div class="rev-q"><span class="qn">Q${i+1}.</span>${q.q}</div>${!ok&&!un?`<div class="rev-wrong">Your answer: ${L[sel]}. ${q.o[sel]}</div>`:''}<div class="rev-correct">✓ Correct: ${L[q.c]}. ${q.o[q.c]}</div><div class="rev-topic">${q.t}</div></div>`;
+    rl.appendChild(item);
+  });
+}
+</script>
+</body>
+</html>
