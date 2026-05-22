@@ -758,7 +758,22 @@ const UNITS = [
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let curUnit=null, questions=[], curIdx=0, answers=[], answered=false;
 
-function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffleQuestionsAndOptions(originalQuestions) {
+  const questionsList = JSON.parse(JSON.stringify(originalQuestions));
+  for (let i = questionsList.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [questionsList[i], questionsList[j]] = [questionsList[j], questionsList[i]];
+  }
+  questionsList.forEach(q => {
+    const correctAnswerText = q.o[q.c];
+    for (let i = q.o.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [q.o[i], q.o[j]] = [q.o[j], q.o[i]];
+    }
+    q.c = q.o.indexOf(correctAnswerText);
+  });
+  return questionsList;
+}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
 function $(id){return document.getElementById(id);}
 
@@ -774,7 +789,15 @@ UNITS.forEach((u,i)=>{
 });
 
 // ─── QUIZ ─────────────────────────────────────────────────────────────────────
-function startUnit(u){curUnit=u;questions=shuffle(u.questions);curIdx=0;answers=new Array(questions.length).fill(null);answered=false;show('quiz');renderQuestion();}
+function startUnit(u) {
+  curUnit = u;
+  questions = shuffleQuestionsAndOptions(u.questions);
+  curIdx = 0;
+  answers = new Array(questions.length).fill(null);
+  answered = false;
+  show('quiz');
+  renderQuestion();
+}
 
 function renderQuestion(){
   const q=questions[curIdx];
